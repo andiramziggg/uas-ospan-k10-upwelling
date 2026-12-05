@@ -4,70 +4,105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kapan upwelling dimulai? Selatan Sumatra, Jawa, dan Nusa Tenggara</title>
+<meta name="description" content="Dashboard UAS Oseanografi Pantai Kelompok 10, FITB ITB: awal dan akhir musim upwelling di pantai selatan Sumatra, Jawa, dan Nusa Tenggara, 2015–2024.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
-<header>
-  <div class="head">
-    <div>
-      <p class="sub">UAS Oseanografi Pantai, FITB ITB, Kelompok 10. Pantai selatan 100–125° BT, data 2015–2024.</p>
-      <h1>Kapan upwelling dimulai di selatan Sumatra, Jawa, dan Nusa Tenggara?</h1>
-    </div>
-  </div>
-  <figure class="coast">
-    <div id="strip" class="strip" aria-label="Tanggal awal upwelling per kotak pantai, barat ke timur"></div>
-    <figcaption id="strip-cap">Tanggal awal upwelling (klimatologi) per 1° bujur, dari Sumatra di kiri sampai NTT di kanan. Klik satu kotak untuk melihat deret waktunya.</figcaption>
-  </figure>
-  <nav id="tabs" role="tablist">
-    <button data-p="ringkasan" class="on" role="tab">Ringkasan</button>
-    <button data-p="peta" role="tab">Peta</button>
-    <button data-p="deret" role="tab">Deret waktu</button>
-    <button data-p="prediksi" role="tab">Prediksi vs hasil</button>
-    <button data-p="klaim" role="tab">Uji klaim</button>
-    <button data-p="kalkulator" role="tab">Bagaimana jika</button>
-    <button data-p="skenario" role="tab">Skenario H8</button>
-    <button data-p="metode" role="tab">Metode dan data</button>
+<div class="shell">
+
+<aside class="rail">
+  <a class="brand" href="#ringkasan" data-p="ringkasan">
+    <span class="brand-mark">K10</span>
+    <span class="brand-txt">Upwelling pantai selatan Sumatra, Jawa, dan Nusa Tenggara</span>
+  </a>
+  <nav id="tabs" aria-label="Panel dashboard">
+    <button data-p="ringkasan" class="on"><span class="n">1</span><span>Ringkasan</span></button>
+    <button data-p="peta"><span class="n">2</span><span>Peta interaktif</span></button>
+    <button data-p="deret"><span class="n">3</span><span>Deret waktu</span></button>
+    <button data-p="prediksi"><span class="n">4</span><span>Prediksi vs hasil</span></button>
+    <button data-p="klaim"><span class="n">5</span><span>Uji klaim</span></button>
+    <button data-p="kalkulator"><span class="n">6</span><span>Bagaimana jika</span></button>
+    <button data-p="skenario"><span class="n">7</span><span>Skenario H8</span></button>
+    <button data-p="metode"><span class="n">8</span><span>Metode dan data</span></button>
   </nav>
-</header>
+  <p class="rail-foot">UAS Oseanografi Pantai<br>FITB ITB, Kelompok 10</p>
+</aside>
 
 <main>
+
+<!-- 1. RINGKASAN -->
 <section id="ringkasan" class="panel on">
-  <div class="cols">
+  <div class="hero">
+    <div class="hero-head">
+      <h1>Kapan upwelling dimulai?</h1>
+      <p class="dek">Pantai selatan Sumatra, Jawa, dan Nusa Tenggara, klimatologi 2015–2024. Putar setahun dan lihat di mana air dingin muncul lebih dulu.</p>
+    </div>
+    <div class="hero-body">
+      <div class="clock" aria-live="polite">
+        <span class="clock-date" id="hz-date">–</span>
+        <span class="clock-count"><b id="hz-n">–</b> dari <span id="hz-tot">25</span> kotak pantai sedang upwelling</span>
+        <span class="clock-note" id="hz-note"></span>
+      </div>
+      <figure class="coastmap">
+        <svg id="coastmap" role="img" aria-label="Peta 25 kotak pantai, diwarnai simpangan suhu permukaan laut pada tanggal terpilih"></svg>
+      </figure>
+    </div>
+    <div class="scrub">
+      <button id="hz-play" class="play" aria-label="Putar setahun"><span class="ico">▶</span><span class="lbl">Putar setahun</span></button>
+      <div class="scrub-track">
+        <div class="ticks" id="hz-ticks" aria-hidden="true"></div>
+        <input type="range" id="hz-day" min="1" max="365" value="174" aria-label="Hari dalam setahun">
+        <div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>Mei</span><span>Jun</span><span>Jul</span><span>Agu</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Des</span></div>
+      </div>
+      <div class="hz-legend">
+        <span class="rampbox"><span class="ramp" id="hz-ramp"></span><span class="ramp-lab"><span>−3</span><span>0</span><span>+3 °C</span></span></span>
+        <span class="small-on-dark">Simpangan SST dari rata-rata tahunan. Bingkai putih: sedang upwelling. Garis kecil di atas slider: tanggal awal tiap kotak. Klik kotak untuk deret waktunya.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols sum">
     <article class="prose" id="sum-text"></article>
-    <aside>
+    <aside class="sum-side">
       <div class="kpis" id="sum-kpi"></div>
       <h3>Awal dan akhir musim per wilayah</h3>
       <table class="tbl" id="regtab"></table>
+      <h3>Tanggal awal, akhir, dan angin per bujur</h3>
       <div id="sum-chart" class="chart"></div>
     </aside>
   </div>
 </section>
 
+<!-- 2. PETA -->
 <section id="peta" class="panel">
+  <header class="phead"><span class="pnum">2</span><div><h2>Peta interaktif</h2><p class="q">Bagaimana suhu, klorofil, muka laut, dan angin berubah dari bulan ke bulan?</p></div></header>
   <div class="mapwrap">
     <div id="map"></div>
     <div class="mapctl">
       <label>Lapisan <select id="m-layer"></select></label>
       <label>Periode <select id="m-period"></select></label>
-      <label>Bulan <span id="m-mlabel"></span>
-        <span class="row"><input type="range" id="m-month" min="1" max="12" value="8"><button id="m-play" aria-label="Putar animasi bulan">▶</button></span>
-      </label>
+      <div class="mctl-month">
+        <span class="mlabel" id="m-mlabel"></span>
+        <span class="row"><button id="m-play" class="play sm" aria-label="Putar animasi bulan"><span class="ico">▶</span></button><input type="range" id="m-month" min="1" max="12" value="8" aria-label="Bulan"></span>
+      </div>
       <label class="chk"><input type="checkbox" id="m-wind" checked> Tegangan angin ERA5</label>
       <label class="chk"><input type="checkbox" id="m-box" checked> Kotak pantai (warna = awal upwelling)</label>
       <p id="m-info" class="small"></p>
-      <p id="m-cursor" class="small"></p>
+      <p id="m-cursor" class="small mono"></p>
       <div id="m-box-info" class="boxinfo"></div>
     </div>
   </div>
 </section>
 
+<!-- 3. DERET WAKTU -->
 <section id="deret" class="panel">
+  <header class="phead"><span class="pnum">3</span><div><h2>Deret waktu</h2><p class="q">Kapan tiap kotak mendingin, dan adakah gelombang Kelvin yang lewat?</p></div></header>
   <div class="ctlbar">
     <label>Variabel <select id="h-var"></select></label>
     <label>Periode <select id="h-period"></select></label>
@@ -86,13 +121,17 @@
   <div id="kelvin" class="chart tall"></div>
 </section>
 
+<!-- 4. PREDIKSI -->
 <section id="prediksi" class="panel">
+  <header class="phead"><span class="pnum">4</span><div><h2>Prediksi vs hasil</h2><p class="q">Seberapa dekat prediksi proposal H3 dengan yang ditunjukkan data?</p></div></header>
   <p class="lead" id="pred-lead"></p>
   <table id="predtab" class="tbl wide"></table>
 </section>
 
+<!-- 5. UJI KLAIM -->
 <section id="klaim" class="panel">
-  <blockquote class="claim">“Upwelling terjadi serentak di sepanjang pantai selatan begitu angin tenggara datang.”</blockquote>
+  <header class="phead"><span class="pnum">5</span><div><h2>Uji klaim</h2><p class="q">Benarkah upwelling terjadi serentak begitu angin tenggara datang?</p></div></header>
+  <blockquote class="claim">Upwelling terjadi serentak di sepanjang pantai selatan begitu angin tenggara datang.</blockquote>
   <div id="verdict" class="verdict"></div>
   <div id="evidence" class="evgrid"></div>
   <div class="cols two">
@@ -100,10 +139,12 @@
     <div><h3>Lama musim menurut fase IOD</h3><div id="iodchart" class="chart"></div></div>
   </div>
   <h3>Rincian per tahun</h3>
-  <table id="yeartab" class="tbl wide"></table>
+  <div class="tblwrap"><table id="yeartab" class="tbl wide"></table></div>
 </section>
 
+<!-- 6. KALKULATOR -->
 <section id="kalkulator" class="panel">
+  <header class="phead"><span class="pnum">6</span><div><h2>Bagaimana jika</h2><p class="q">Apa yang berubah kalau angin, lintang, atau stratifikasi diubah?</p></div></header>
   <div class="cols two">
     <div>
       <h3>Masukan</h3>
@@ -118,15 +159,19 @@
   </div>
 </section>
 
+<!-- 7. SKENARIO H8 -->
 <section id="skenario" class="panel">
+  <header class="phead"><span class="pnum">7</span><div><h2>Skenario tambahan (H8)</h2><p class="q">Satu skenario baru dari dosen, dijawab dengan kerangka yang sama.</p></div></header>
   <div class="prose" id="h8"></div>
 </section>
 
+<!-- 8. METODE -->
 <section id="metode" class="panel">
+  <header class="phead"><span class="pnum">8</span><div><h2>Metode dan data</h2><p class="q">Dari mana setiap angka berasal, dan apa batasannya?</p></div></header>
   <h3>Dataset</h3>
-  <table id="dstab" class="tbl wide"></table>
+  <div class="tblwrap"><table id="dstab" class="tbl wide"></table></div>
   <h3>Langkah pengolahan</h3>
-  <ol id="steps" class="prose"></ol>
+  <ol id="steps" class="prose steps"></ol>
   <h3>Keterbatasan</h3>
   <ul id="limits" class="prose"></ul>
   <h3>Repositori dan reprodusibilitas</h3>
@@ -134,8 +179,10 @@
   <h3>Pembagian kerja</h3>
   <table class="tbl" id="team"></table>
 </section>
-</main>
+
 <footer>Semua angka dibaca dari <code>data/derived/*.json</code> hasil <code>scripts/02_analisis.py</code>; tidak ada angka yang diketik tangan. <span id="buildinfo"></span></footer>
+</main>
+</div>
 <script src="narrative.js"></script>
 <script src="app.js"></script>
 </body>
