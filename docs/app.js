@@ -1,0 +1,428 @@
+/* Dashboard Kelompok 10. Satu fungsi per tab: initSummary, initMap, initSeries, initPred, initClaim, initCalc, initH8, initMethods.
+   Semua data dibaca dari ../data/derived/*.json */
+const BASE = "../data/derived/";
+const D = {};
+async function load(name) {
+  if (name in D) return D[name];
+  try { const r = await fetch(BASE + name, {cache: "no-cache"}); D[name] = r.ok ? await r.json() : null; }
+  catch (e) { D[name] = null; }
+  return D[name];
+}
+
+/* ---------- format ---------- */
+const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+function pick(o, path) { return path.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o); }
+function fmt(v, d = 1) {
+  if (v == null || (typeof v === "number" && !isFinite(v))) return "–";
+  if (typeof v !== "number") return String(v);
+  return v.toLocaleString("id-ID", {minimumFractionDigits: d, maximumFractionDigits: d});
+}
+function doyDate(doy) { const t = new Date(Date.UTC(2023, 0, 1) + (Math.round(doy) - 1) * 864e5); return t; }
+function doyStr(doy) { if (doy == null || !isFinite(doy)) return "–"; const t = doyDate(doy); return t.getUTCDate() + " " + BLN[t.getUTCMonth()]; }
+function doyIso(doy) { return doyDate(doy).toISOString().slice(0, 10); }
+function tpl(s, ctx) {
+  return s.replace(/\{([^{}]+)\}/g, (m, body) => {
+    const parts = body.split(":");
+    let fn = null, digits = 1;
+    if (["doy", "abs", "pct"].includes(parts[0])) fn = parts.shift();
+    if (parts.length > 1 && /^\d$/.test(parts[parts.length - 1])) digits = +parts.pop();
+    const path = parts.join(":");
+    const root = path.split(".")[0];
+    if (!(root in ctx)) return m;
+    let v = pick(ctx, path);
+    if (fn === "doy") return doyStr(v);
+    if (fn === "abs" && typeof v === "number") v = Math.abs(v);
+    if (fn === "pct" && typeof v === "number") return fmt(100 * v, 0) + "%";
+    if (Array.isArray(v)) return v.join(", ");
+    return typeof v === "number" ? fmt(v, digits) : (v == null ? "–" : String(v));
+  });
+}
+Plotly.register({moduleType: "locale", name: "id", dictionary: {}, format: {days: ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"], shortDays: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], months: BULAN, shortMonths: BLN, date: "%d/%m/%Y", decimal: ",", thousands: "."}});
+const PL = {displaylogo: false, responsive: true, locale: "id", modeBarButtonsToRemove: ["lasso2d", "select2d"]};
+const FONT = {family: "Source Sans 3, system-ui, sans-serif", size: 13, color: "#1B2A33"};
+function lay(o) { return Object.assign({font: FONT, margin: {l: 60, r: 20, t: 20, b: 45}, paper_bgcolor: "#fff", plot_bgcolor: "#fff"}, o); }
+
+/* ---------- warna ---------- */
+const CMAPS = {
+  sst: ["#2c3e8f", "#2f7fbf", "#4fb3c8", "#a8d8b9", "#f3e79b", "#f6a35c", "#d9534f", "#8e1f3a"],
+  div: ["#1f4e79", "#3d86b8", "#9cc7df", "#f4f4f2", "#f2b09a", "#cf5b4b", "#8a1c2b"],
+  chl: ["#3b1f5c", "#3b4f8c", "#2c7fa0", "#2aa57f", "#7cc35a", "#d6e04b"],
+  onset: ["#7a1f3d", "#b23a48", "#e07a5f", "#f2cc8f", "#81b29a", "#3d8a9a", "#1f4e79", "#18324a"]
+};
+function hex2rgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function cmap(name, t) {
+  const s = CMAPS[name]; t = Math.max(0, Math.min(1, t));
+  const x = t * (s.length - 1), i = Math.min(Math.floor(x), s.length - 2), f = x - i;
+  const a = hex2rgb(s[i]), b = hex2rgb(s[i + 1]);
+  return a.map((v, k) => Math.round(v + (b[k] - v) * f));
+}
+function rgb(a) { return `rgb(${a[0]},${a[1]},${a[2]})`; }
+function plotlyScale(name) { const s = CMAPS[name]; return s.map((c, i) => [i / (s.length - 1), c]); }
+let ONSET_RANGE = [130, 250];
+function onsetColor(doy) { if (doy == null || !isFinite(doy)) return "#9aa7ae"; return rgb(cmap("onset", (doy - ONSET_RANGE[0]) / (ONSET_RANGE[1] - ONSET_RANGE[0]))); }
+
+/* ---------- tab ---------- */
+const inited = {};
+function showTab(p) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".panel").forEach(s => s.classList.toggle("on", s.id === p));
+  const fn = {ringkasan: initSummary, peta: initMap, deret: initSeries, prediksi: initPred, klaim: initClaim,
+              kalkulator: initCalc, skenario: initH8, metode: initMethods}[p];
+  if (!inited[p]) { inited[p] = true; fn(); }
+  else window.dispatchEvent(new Event("resize"));
+  if (p === "peta" && MAP) setTimeout(() => MAP.invalidateSize(), 50);
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.p)));
+
+/* ---------- pita pantai di header ---------- */
+let SEL_BOX = 10;
+async function initStrip() {
+  const bx = await load("boxes.json"); if (!bx) return;
+  const on = bx.boxes.map(b => b.onset_sst).filter(v => v != null);
+  if (on.length) ONSET_RANGE = [Math.floor(Math.min(...on) / 10) * 10, Math.ceil(Math.max(...on) / 10) * 10];
+  const strip = document.getElementById("strip");
+  bx.boxes.forEach((b, k) => {
+    const el = document.createElement("button");
+    el.style.background = onsetColor(b.onset_sst);
+    el.textContent = b.onset_sst ? doyStr(b.onset_sst) : "–";
+    el.title = `${fmt(b.lon_c, 1)}° BT (${b.region}): awal ${doyStr(b.onset_sst)}, akhir ${doyStr(b.end_sst)}`;
+    el.setAttribute("aria-label", el.title);
+    el.addEventListener("click", () => { SEL_BOX = k; showTab("deret"); setBox(k); });
+    strip.appendChild(el);
+  });
+  const rb = document.createElement("div"); rb.className = "regbar";
+  const groups = [];
+  bx.boxes.forEach(b => { if (!groups.length || groups[groups.length - 1].r !== b.region) groups.push({r: b.region, n: 0}); groups[groups.length - 1].n++; });
+  groups.forEach(g => { const s = document.createElement("span"); s.textContent = g.r; s.style.gridColumn = `span ${g.n}`; rb.appendChild(s); });
+  strip.after(rb);
+}
+
+/* ---------- 1. Ringkasan ---------- */
+async function initSummary() {
+  const c = await load("calc.json"); if (!c) { document.getElementById("sum-text").innerHTML = "<p>File data/derived/calc.json tidak terbaca. Jalankan dashboard lewat buka_dashboard.bat.</p>"; return; }
+  const ctx = {c};
+  document.getElementById("sum-text").innerHTML = tpl(NARR.summary, ctx);
+  document.getElementById("sum-kpi").innerHTML = NARR.kpi.map(k => `<div class="kpi"><div class="v">${tpl(k.v, ctx)}</div><div class="l">${tpl(k.l, ctx)}</div></div>`).join("");
+  const rows = Object.entries(c.regions).map(([n, r]) => `<tr><td><span class="swatch" style="background:${onsetColor(r.onset_doy)}"></span>${n}</td><td class="n">${doyStr(r.onset_doy)}</td><td class="n">${doyStr(r.end_doy)}</td><td class="n">${fmt(r.duration_days, 0)} hari</td><td class="n">${fmt(r.peak_dep_C, 1)} °C</td></tr>`).join("");
+  document.getElementById("regtab").innerHTML = `<tr><th>Wilayah</th><th>Awal</th><th>Akhir</th><th>Lama</th><th>SST puncak*</th></tr>${rows}<tr><td colspan="5" class="small">*Simpangan terdingin dari rata-rata tahunan. Tanggal = median kotak dalam wilayah, dari klimatologi 2015–2024.</td></tr>`;
+  const bx = (await load("boxes.json")).boxes;
+  const x = bx.map(b => b.lon_c);
+  Plotly.newPlot("sum-chart", [
+    {x, y: bx.map(b => b.onset_sst ? doyIso(b.onset_sst) : null), name: "Awal pendinginan (SST)", mode: "lines+markers", line: {color: "#B23A48"}},
+    {x, y: bx.map(b => b.end_sst ? doyIso(b.end_sst) : null), name: "Akhir musim", mode: "lines+markers", line: {color: "#1F7A8C"}},
+    {x, y: bx.map(b => b.onset_wind ? doyIso(b.onset_wind) : null), name: "Awal angin tenggara", mode: "lines", line: {color: "#5D707C", dash: "dot"}}
+  ], lay({xaxis: {title: "Bujur (° BT)", dtick: 2}, yaxis: {title: "Tanggal", type: "date", tickformat: "%d %b"}, legend: {orientation: "h", y: -0.25}, margin: {l: 70, r: 15, t: 15, b: 70}}), PL);
+}
+
+/* ---------- 2. Peta ---------- */
+let MAP, GRID_LAYER, WIND_LAYER, BOX_LAYER, LEGEND, PLAYING = null;
+const LAYERS = {
+  sst: {file: "map_sst.json", cmap: "sst", range: [24, 31], label: "SST", unit: "°C", d: 1},
+  sst_anom: {file: "map_sst_anom.json", cmap: "div", range: [-2.5, 2.5], label: "Anomali SST", unit: "°C", d: 2},
+  chl: {file: "map_chl.json", cmap: "chl", range: [-1.3, 0.7], label: "Klorofil-a (log₁₀)", unit: "mg/m³", d: 2, log: true},
+  sla: {file: "map_sla.json", cmap: "div", range: [-20, 20], label: "SLA", unit: "cm", d: 1}
+};
+async function initMap() {
+  MAP = L.map("map", {zoomSnap: 0.25});
+  MAP.fitBounds([[-12.6, 99.5], [0.6, 125.5]]);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {attribution: "© OpenStreetMap, © CARTO", maxZoom: 10}).addTo(MAP);
+  MAP.createPane("grid"); MAP.getPane("grid").style.zIndex = 350;
+  const ls = document.getElementById("m-layer"), ps = document.getElementById("m-period");
+  for (const [k, v] of Object.entries(LAYERS)) { const d = await load(v.file); if (d) ls.add(new Option(v.label, k)); }
+  ps.add(new Option("Klimatologi 2015–2024", "clim"));
+  const c = await load("calc.json");
+  (c?.years || []).forEach(y => ps.add(new Option(String(y), String(y))));
+  LEGEND = L.control({position: "bottomleft"}); LEGEND.onAdd = () => { const d = L.DomUtil.create("div", "legend"); d.id = "maplegend"; return d; }; LEGEND.addTo(MAP);
+  ["m-layer", "m-period", "m-month"].forEach(id => document.getElementById(id).addEventListener("input", drawMap));
+  document.getElementById("m-wind").addEventListener("change", drawMap);
+  document.getElementById("m-box").addEventListener("change", drawBoxes);
+  document.getElementById("m-play").addEventListener("click", () => {
+    const b = document.getElementById("m-play"), s = document.getElementById("m-month");
+    if (PLAYING) { clearInterval(PLAYING); PLAYING = null; b.textContent = "▶"; return; }
+    b.textContent = "❚❚"; PLAYING = setInterval(() => { s.value = (+s.value % 12) + 1; drawMap(); }, 900);
+  });
+  MAP.on("mousemove", e => cursorValue(e.latlng));
+  MAP.createPane("coast"); MAP.getPane("coast").style.zIndex = 420;
+  const cst = await load("coastline.json");
+  if (cst) L.polyline(cst.lines, {pane: "coast", color: "#0E2A3A", weight: 0.8, opacity: 0.8, interactive: false}).addTo(MAP);
+  await drawBoxes(); drawMap();
+}
+function frameKey() {
+  const p = document.getElementById("m-period").value, m = +document.getElementById("m-month").value;
+  return p === "clim" ? `clim-${String(m).padStart(2, "0")}` : `${p}-${String(m).padStart(2, "0")}`;
+}
+let CUR = null;
+async function drawMap() {
+  const key = document.getElementById("m-layer").value; if (!key) return;
+  const cfg = LAYERS[key], d = await load(cfg.file);
+  const fk = frameKey(), Z = d.frames[fk];
+  const m = +document.getElementById("m-month").value, p = document.getElementById("m-period").value;
+  document.getElementById("m-mlabel").textContent = `${BULAN[m - 1]} ${p === "clim" ? "(klimatologi)" : p}`;
+  if (GRID_LAYER) MAP.removeLayer(GRID_LAYER);
+  CUR = null;
+  if (Z) {
+    const lat = d.lat, lon = d.lon, nla = lat.length, nlo = lon.length;
+    const cv = document.createElement("canvas"); cv.width = nlo; cv.height = nla;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(nlo, nla);
+    const asc = lat[0] < lat[nla - 1];
+    for (let r = 0; r < nla; r++) {
+      const i = asc ? nla - 1 - r : r;
+      for (let j = 0; j < nlo; j++) {
+        const v = Z[i][j], o = 4 * (r * nlo + j);
+        if (v == null) { img.data[o + 3] = 0; continue; }
+        const col = cmap(cfg.cmap, (v - cfg.range[0]) / (cfg.range[1] - cfg.range[0]));
+        img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 215;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const dla = Math.abs(lat[1] - lat[0]) / 2, dlo = Math.abs(lon[1] - lon[0]) / 2;
+    const bounds = [[Math.min(...lat) - dla, Math.min(...lon) - dlo], [Math.max(...lat) + dla, Math.max(...lon) + dlo]];
+    GRID_LAYER = L.imageOverlay(cv.toDataURL(), bounds, {pane: "grid", className: "grid", opacity: 1}).addTo(MAP);
+    CUR = {d, Z, cfg};
+  }
+  const lg = document.getElementById("maplegend");
+  const cb = document.createElement("canvas"); cb.width = 180; cb.height = 10;
+  const cx = cb.getContext("2d"); for (let i = 0; i < 180; i++) { cx.fillStyle = rgb(cmap(cfg.cmap, i / 179)); cx.fillRect(i, 0, 1, 10); }
+  const lab = v => cfg.log ? fmt(Math.pow(10, v), 2) : fmt(v, 1);
+  lg.innerHTML = `<b>${cfg.label}</b> (${cfg.unit})`; lg.appendChild(cb);
+  lg.insertAdjacentHTML("beforeend", `<div style="display:flex;justify-content:space-between"><span>${lab(cfg.range[0])}</span><span>${lab((cfg.range[0] + cfg.range[1]) / 2)}</span><span>${lab(cfg.range[1])}</span></div>`);
+  document.getElementById("m-info").textContent = key === "sst_anom"
+    ? (p === "clim" ? "Anomali = klimatologi bulan ini dikurangi rata-rata tahunan. Biru = lebih dingin dari biasanya sepanjang tahun." : "Anomali = bulan ini dikurangi klimatologi bulan yang sama. Biru = lebih dingin dari biasanya untuk bulan itu.")
+    : (key === "sla" ? "SLA mencakup 80–125° BT, termasuk ekuator, untuk melihat jalur gelombang Kelvin." : "");
+  await drawWind();
+}
+async function drawWind() {
+  if (WIND_LAYER) { MAP.removeLayer(WIND_LAYER); WIND_LAYER = null; }
+  if (!document.getElementById("m-wind").checked) return;
+  const w = await load("map_wind.json"); if (!w) return;
+  const f = w.frames[frameKey()]; if (!f) return;
+  const g = L.layerGroup(), sc = 8;       // derajat per N/m2
+  const sst = await load("map_sst.json"), ref = sst ? sst.frames["clim-01"] : null;
+  const ocean = (la, lo) => !ref || ref[nearest(sst.lat, la)][nearest(sst.lon, lo)] != null;
+  w.lat.forEach((la, i) => w.lon.forEach((lo, j) => {
+    let u = f[0][i][j], v = f[1][i][j]; if (u == null || v == null || !ocean(la, lo)) return;
+    const mag = Math.hypot(u, v), cap = 0.15; if (mag > cap) { u *= cap / mag; v *= cap / mag; }
+    const e = [la + v * sc, lo + u * sc];
+    const ang = Math.atan2(v, u), h = 0.18;
+    const a1 = [e[0] - h * Math.sin(ang - 0.5), e[1] - h * Math.cos(ang - 0.5)], a2 = [e[0] - h * Math.sin(ang + 0.5), e[1] - h * Math.cos(ang + 0.5)];
+    L.polyline([[la, lo], e], {color: "#0E2A3A", weight: 1.3, interactive: false}).addTo(g);
+    L.polyline([a1, e, a2], {color: "#0E2A3A", weight: 1.3, interactive: false}).addTo(g);
+  }));
+  WIND_LAYER = g.addTo(MAP);
+}
+async function drawBoxes() {
+  if (BOX_LAYER) { MAP.removeLayer(BOX_LAYER); BOX_LAYER = null; }
+  if (!document.getElementById("m-box").checked) return;
+  const bx = (await load("boxes.json")).boxes, g = L.layerGroup();
+  bx.forEach((b, k) => {
+    const r = L.rectangle([[b.lat_min, b.lon_min], [b.lat_max, b.lon_max]], {color: onsetColor(b.onset_sst), weight: 3, fillColor: onsetColor(b.onset_sst), fillOpacity: 0.12});
+    r.bindTooltip(`${fmt(b.lon_c, 1)}° BT, ${b.region}<br>awal ${doyStr(b.onset_sst)}, akhir ${doyStr(b.end_sst)}`);
+    r.on("click", () => boxInfo(k));
+    r.addTo(g);
+  });
+  BOX_LAYER = g.addTo(MAP);
+}
+async function boxInfo(k) {
+  const b = (await load("boxes.json")).boxes[k];
+  const el = document.getElementById("m-box-info");
+  el.innerHTML = `<b>Kotak ${fmt(b.lon_min, 0)}–${fmt(b.lon_max, 0)}° BT (${b.region})</b>
+  Awal pendinginan: ${doyStr(b.onset_sst)}<br>Akhir musim: ${doyStr(b.end_sst)}<br>Awal angin tenggara: ${doyStr(b.onset_wind)}<br>
+  Simpangan SST terdingin: ${fmt(b.peak_dep_C, 1)} °C<br>c₁ Kelvin: ${fmt(b.c1, 2)} m/s<br>
+  <a href="#" id="m-go">Lihat deret waktu kotak ini</a>`;
+  document.getElementById("m-go").addEventListener("click", e => { e.preventDefault(); SEL_BOX = k; showTab("deret"); setBox(k); });
+}
+function cursorValue(ll) {
+  const el = document.getElementById("m-cursor");
+  if (!CUR) { el.textContent = ""; return; }
+  const {d, Z, cfg} = CUR;
+  const i = nearest(d.lat, ll.lat), j = nearest(d.lon, ll.lng);
+  const inside = ll.lat >= Math.min(...d.lat) - 0.2 && ll.lat <= Math.max(...d.lat) + 0.2 && ll.lng >= Math.min(...d.lon) - 0.2 && ll.lng <= Math.max(...d.lon) + 0.2;
+  const v = inside ? Z[i][j] : null;
+  el.textContent = `${fmt(ll.lat, 2)}°, ${fmt(ll.lng, 2)}° BT: ` + (v == null ? "tidak ada data" : (cfg.log ? fmt(Math.pow(10, v), 2) + " " + cfg.unit : fmt(v, cfg.d) + " " + cfg.unit));
+}
+function nearest(a, x) { let b = 0, e = 1e9; a.forEach((v, i) => { const d = Math.abs(v - x); if (d < e) { e = d; b = i; } }); return b; }
+
+/* ---------- 3. Deret waktu ---------- */
+const HVARS = {
+  sst_dep: {label: "Simpangan SST dari rata-rata tahunan (°C)", cmap: "div", range: [-3, 3]},
+  chl_log_ratio: {label: "Klorofil-a, log₁₀ rasio terhadap median tahunan", cmap: "chl", range: [-0.3, 0.6]},
+  sla_dep: {label: "Simpangan SLA dari rata-rata tahunan (cm)", cmap: "div", range: [-15, 15]},
+  tau_along: {label: "Tegangan angin sejajar pantai (N/m², + memicu upwelling)", cmap: "div", range: [-0.12, 0.12]},
+  mld: {label: "Kedalaman lapisan campuran GLORYS (m)", cmap: "chl", range: [10, 70], rev: true}
+};
+async function initSeries() {
+  const h = await load("hovmoller.json"), c = await load("calc.json");
+  const vs = document.getElementById("h-var"), ps = document.getElementById("h-period");
+  for (const [k, v] of Object.entries(HVARS)) if (h[k]) vs.add(new Option(v.label, k));
+  ps.add(new Option("Klimatologi 2015–2024", "clim")); c.years.forEach(y => ps.add(new Option(String(y), String(y))));
+  document.getElementById("h-note").innerHTML = tpl(NARR.hovnote, {c});
+  vs.addEventListener("change", drawHov); ps.addEventListener("change", drawHov);
+  const bs = document.getElementById("s-box"), ys = document.getElementById("s-year");
+  const bx = (await load("boxes.json")).boxes;
+  bx.forEach((b, k) => bs.add(new Option(`${fmt(b.lon_min, 0)}–${fmt(b.lon_max, 0)}° BT (${b.region})`, k)));
+  c.years.forEach(y => ys.add(new Option(String(y), String(y)))); ys.value = String(c.years[Math.min(4, c.years.length - 1)]);
+  bs.value = SEL_BOX;
+  bs.addEventListener("change", drawSeries); ys.addEventListener("change", () => { drawSeries(); drawKelvin(); });
+  document.getElementById("k-note").innerHTML = tpl(NARR.knote, {c});
+  drawHov(); drawSeries(); drawKelvin();
+}
+function setBox(k) { const bs = document.getElementById("s-box"); if (bs && bs.options.length) { bs.value = k; drawSeries(); document.getElementById("s-title").scrollIntoView({behavior: "smooth"}); } }
+async function drawHov() {
+  const h = await load("hovmoller.json");
+  const v = document.getElementById("h-var").value, p = document.getElementById("h-period").value, cfg = HVARS[v];
+  let Z = h[v], note = "";
+  let on = h.onset_sst, en = h.end_sst;
+  if (p !== "clim") {
+    on = h.onset_year[p]; en = h.end_year[p];
+    if (v === "sst_dep") Z = h.sst_dep_year[p]; else note = " (variabel ini hanya tersedia sebagai klimatologi)";
+  }
+  const x = h.doy.map(doyIso), y = h.lon;
+  const tr = [{type: "heatmap", x, y, z: Z, colorscale: plotlyScale(cfg.cmap), reversescale: !!cfg.rev, zmin: cfg.range[0], zmax: cfg.range[1],
+               colorbar: {title: {text: "", side: "right"}, thickness: 12}, hovertemplate: "%{y:.1f}° BT, %{x|%d %b}: %{z:.2f}<extra></extra>"},
+              {x: on.map(d => d ? doyIso(d) : null), y, mode: "markers", name: "Awal pendinginan", marker: {color: "#000", size: 7}},
+              {x: en.map(d => d ? doyIso(d) : null), y, mode: "markers", name: "Akhir musim", marker: {color: "#000", size: 7, symbol: "circle-open"}},
+              {x: h.onset_wind.map(d => d ? doyIso(d) : null), y, mode: "markers", name: "Awal angin", marker: {color: "#fff", size: 8, symbol: "triangle-up", line: {color: "#000", width: 1}}}];
+  Plotly.react("hov", tr, lay({title: {text: cfg.label + note, font: {size: 14}}, margin: {l: 70, r: 10, t: 40, b: 70},
+    xaxis: {type: "date", tickformat: "%b", dtick: "M1"}, yaxis: {title: "Bujur (° BT)", dtick: 2}, legend: {orientation: "h", y: -0.15}}), PL);
+}
+async function drawSeries() {
+  const s = await load("series.json"), bx = (await load("boxes.json")).boxes;
+  const k = +document.getElementById("s-box").value, y = document.getElementById("s-year").value;
+  const i0 = s.time.findIndex(t => t.startsWith(y)), i1 = s.time.findIndex(t => t.startsWith(String(+y + 1)));
+  const sl = a => a ? a.slice(i0, i1 < 0 ? undefined : i1) : null;
+  const t = sl(s.time), b = bx[k];
+  document.getElementById("s-title").textContent = `Deret waktu kotak ${fmt(b.lon_min, 0)}–${fmt(b.lon_max, 0)}° BT (${b.region}), ${y}`;
+  const clim = t.map(d => { const dt = new Date(d + "T00:00:00Z"); let doy = Math.floor((dt - Date.UTC(dt.getUTCFullYear(), 0, 1)) / 864e5) + 1; if (dt.getUTCFullYear() % 4 === 0 && doy > 59) doy -= 1; return s.sst_clim[k][Math.min(doy, 365) - 1]; });
+  const tr = [{x: t, y: sl(s.sst[k]), name: "SST harian", line: {color: "#B23A48"}, yaxis: "y"},
+              {x: t, y: clim, name: "SST klimatologi", line: {color: "#5D707C", dash: "dot"}, yaxis: "y"}];
+  const axes = {yaxis: {title: "SST (°C)", domain: [0.76, 1]}};
+  let dom = [[0.51, 0.72], [0.26, 0.47], [0, 0.22]], n = 2;
+  if (s.chl) { tr.push({x: t, y: sl(s.chl[k]), name: "Klorofil-a", line: {color: "#5E8C31"}, yaxis: "y" + n}); axes["yaxis" + n] = {title: "Chl (mg/m³)", type: "log", domain: dom.shift()}; n++; }
+  if (s.sla) { tr.push({x: t, y: sl(s.sla[k]), name: "SLA", line: {color: "#1F7A8C"}, yaxis: "y" + n}); axes["yaxis" + n] = {title: "SLA (cm)", domain: dom.shift()}; n++; }
+  if (s.mld) { tr.push({x: t, y: sl(s.mld[k]), name: "MLD", line: {color: "#0E2A3A"}, yaxis: "y" + n}); axes["yaxis" + n] = {title: "MLD (m)", autorange: "reversed", domain: dom.shift()}; n++; }
+  const h = await load("hovmoller.json");
+  const shapes = [];
+  const on = h.onset_year[y]?.[k], en = h.end_year[y]?.[k];
+  if (on && en) shapes.push({type: "rect", xref: "x", yref: "paper", x0: `${y}${doyIso(on).slice(4)}`, x1: `${y}${doyIso(en).slice(4)}`, y0: 0, y1: 1, fillcolor: "rgba(31,122,140,0.10)", line: {width: 0}});
+  Plotly.react("series", tr, lay(Object.assign({xaxis: {type: "date", anchor: "y" + (n - 1)}, shapes, showlegend: false, margin: {l: 70, r: 15, t: 10, b: 40}}, axes)), PL);
+}
+async function drawKelvin() {
+  const kv = await load("kelvin.json"); if (!kv) return;
+  const y = document.getElementById("s-year").value;
+  const i0 = kv.time.findIndex(t => t.startsWith(y)), i1 = kv.time.findIndex(t => t.startsWith(String(+y + 1)));
+  if (i0 < 0) { Plotly.purge("kelvin"); document.getElementById("kelvin").innerHTML = `<p class="hint" style="padding:16px">Data SLA untuk ${y} belum tersedia.</p>`; return; }
+  document.getElementById("kelvin").innerHTML = "";
+  const sl = a => a.slice(i0, i1 < 0 ? undefined : i1);
+  const z = kv.sla_hp_cm.map(sl);
+  const lab = kv.names.map((n, i) => i < kv.n_eq ? `Ekuator ${fmt(kv.lon[i], 1)}° BT` : `Pantai ${fmt(kv.lon[i], 1)}° BT`);
+  Plotly.react("kelvin", [{type: "heatmap", x: sl(kv.time), y: kv.dist_km, z, text: kv.names.map((_, i) => Array(z[0].length).fill(lab[i])),
+    colorscale: plotlyScale("div"), zmin: -8, zmax: 8, colorbar: {title: {text: "cm"}, thickness: 12},
+    hovertemplate: "%{text}, %{x|%d %b %Y}: %{z:.1f} cm<extra></extra>"}],
+    lay({xaxis: {type: "date"}, yaxis: {title: "Jarak sepanjang jalur (km)"}, margin: {l: 70, r: 10, t: 10, b: 40},
+      shapes: [{type: "line", xref: "paper", x0: 0, x1: 1, y0: kv.dist_km[kv.n_eq], y1: kv.dist_km[kv.n_eq], line: {color: "#0E2A3A", dash: "dot", width: 1}}],
+      annotations: [{xref: "paper", x: 0.01, y: kv.dist_km[kv.n_eq], text: "mulai pantai Sumatra", showarrow: false, yanchor: "bottom", xanchor: "left", font: {size: 12}}]}), PL);
+}
+
+/* ---------- 4. Prediksi vs hasil ---------- */
+async function initPred() {
+  const c = await load("calc.json");
+  document.getElementById("pred-lead").innerHTML = NARR.predlead;
+  const rows = c.compare.map(r => {
+    const num = typeof r.pred === "number" && typeof r.obs === "number";
+    const diff = num ? r.obs - r.pred : null, pct = num && r.pred ? 100 * diff / Math.abs(r.pred) : null;
+    const d = r.unit === "m/s" || r.unit === "N/m²" ? 3 : (r.unit === "°C" || r.unit === "m²/s" ? 2 : 0);
+    const f = v => typeof v === "number" ? fmt(v, d) : (v ?? "–");
+    return `<tr><td>${r.label}</td><td class="n">${f(r.pred)} ${r.unit}</td><td class="n">${f(r.obs)} ${r.unit}</td>
+      <td class="n">${num ? (diff > 0 ? "+" : "") + fmt(diff, d) + " (" + (pct > 0 ? "+" : "") + fmt(pct, 0) + "%)" : (r.pred === r.obs ? "sesuai" : "berbeda")}</td>
+      <td class="small">${tpl(NARR.pred[r.key] || "", {c})}<br><i>Sumber: ${r.src}</i></td></tr>`;
+  }).join("");
+  document.getElementById("predtab").innerHTML = `<tr><th>Besaran</th><th>Prediksi H3</th><th>Hasil data</th><th>Selisih</th><th>Penjelasan</th></tr>${rows}`;
+}
+
+/* ---------- 5. Uji klaim ---------- */
+async function initClaim() {
+  const c = await load("calc.json"), bx = (await load("boxes.json")).boxes, yr = await load("years.json");
+  const ctx = {c};
+  document.getElementById("verdict").innerHTML = `<span class="tag">${c.claim.verdict}</span>${NARR.verdict[c.claim.verdict] || ""}`;
+  document.getElementById("evidence").innerHTML = c.claim.evidence.map(e => {
+    const t = NARR.evidence[e.text_key];
+    return `<div class="ev ${e.ok ? "against" : "for"}"><h4><span class="mark">${e.ok ? "✗" : "✓"}</span>${t.t}</h4><p>${tpl(t.s + (t.s2 || ""), ctx)}</p><p class="small">${e.ok ? "Bertentangan dengan klaim." : "Tidak bertentangan dengan klaim."}</p></div>`;
+  }).join("");
+  const x = bx.map(b => b.dist_from_west_km), on = bx.map(b => b.onset_sst), wo = bx.map(b => b.onset_wind), Ltot = Math.max(...x);
+  const pr = c.onset.sst_prop, tr = [
+    {x, y: on.map(d => d ? doyIso(d) : null), mode: "markers", name: "Awal pendinginan (SST)", marker: {color: "#B23A48", size: 8}, text: bx.map(b => `${fmt(b.lon_c, 1)}° BT`), hovertemplate: "%{text}: %{y|%d %b}<extra></extra>"},
+    {x, y: wo.map(d => d ? doyIso(d) : null), mode: "markers", name: "Awal angin tenggara", marker: {color: "#1F7A8C", size: 8, symbol: "triangle-up"}, text: bx.map(b => `${fmt(b.lon_c, 1)}° BT`), hovertemplate: "%{text}: %{y|%d %b}<extra></extra>"}];
+  if (pr) { const xs = [0, Ltot]; tr.push({x: xs, y: xs.map(v => doyIso(pr.intercept + pr.slope * (Ltot - v))), mode: "lines", name: `Regresi SST (${fmt(pr.speed_km_day, 0)} km/hari ${pr.direction})`, line: {color: "#B23A48"}}); }
+  const w = bx.length - 1, cK = c.kelvin_theory.c1_8S_km_day;
+  if (on[0] && cK) { const xs = [0, Ltot]; tr.push({x: xs, y: [doyIso(on[0]), doyIso(on[0] + Ltot / cK)], mode: "lines", name: `Rambat Kelvin ke timur (${fmt(cK, 0)} km/hari)`, line: {color: "#0E2A3A", dash: "dash"}}); }
+  Plotly.newPlot("claimchart", tr, lay({xaxis: {title: "Jarak sepanjang pantai dari ujung barat (km): kiri Sumatra, kanan NTT"}, yaxis: {title: "Tanggal", type: "date", tickformat: "%d %b"}, legend: {orientation: "h", y: -0.3}, margin: {l: 70, r: 15, t: 10, b: 90}}), PL);
+  document.getElementById("claimnote").innerHTML = tpl(NARR.claimnote, ctx);
+  const comp = c.interannual.composite_iod, cls = ["negatif", "netral", "positif"].filter(k => comp.duration_mean_days[k] != null);
+  Plotly.newPlot("iodchart", [
+    {x: cls.map(k => "IOD " + k), y: cls.map(k => comp.duration_mean_days[k]), type: "bar", name: "Lama musim (hari)", marker: {color: ["#1F7A8C", "#9aa7ae", "#B23A48"].slice(0, cls.length)}, text: cls.map(k => fmt(comp.duration_mean_days[k], 0) + " hari"), textposition: "outside"}
+  ], lay({yaxis: {title: "Rata-rata lama musim (hari)"}, showlegend: false, margin: {l: 70, r: 15, t: 20, b: 40}}), PL);
+  document.getElementById("yeartab").innerHTML = `<tr><th>Tahun</th><th>DMI Sep–Nov</th><th>IOD</th><th>ONI Sep–Nov</th><th>ENSO</th><th>Awal rata-rata</th><th>Akhir rata-rata</th><th>Lama</th><th>Anomali SST Jun–Okt</th><th>Laju rambat</th></tr>` +
+    yr.years.map(r => `<tr><td>${r.year}</td><td class="n">${fmt(r.dmi_son, 2)}</td><td>${r.iod}</td><td class="n">${fmt(r.oni_son, 2)}</td><td>${r.enso}</td><td class="n">${doyStr(r.onset_mean_doy)}</td><td class="n">${doyStr(r.end_mean_doy)}</td><td class="n">${fmt(r.duration_mean_days, 0)} hari</td><td class="n">${fmt(r.sst_anom_JJASO_C, 2)} °C</td><td class="n">${fmt(r.speed_km_day, 0)} km/hari</td></tr>`).join("");
+}
+
+/* ---------- 6. Kalkulator ---------- */
+const CIN = [
+  {k: "U", lab: "Angin sejajar pantai U (m/s)", min: 2, max: 12, step: 0.5},
+  {k: "lat", lab: "Lintang φ (° LS)", min: 2, max: 12, step: 0.5},
+  {k: "H1", lab: "Kedalaman termoklin H₁ (m)", min: 30, max: 200, step: 5},
+  {k: "H2", lab: "Tebal lapisan bawah H₂ (m)", min: 500, max: 5000, step: 100},
+  {k: "drho", lab: "Beda densitas Δρ (kg/m³)", min: 1, max: 6, step: 0.25},
+  {k: "dh", lab: "Pengangkatan termoklin Δh (m)", min: 10, max: 100, step: 5}
+];
+function calcOut(p, L) {
+  const f = 2 * 7.2921e-5 * Math.sin(p.lat * Math.PI / 180), tau = 1.22 * 1.2e-3 * p.U * p.U;
+  const M = tau / (1025 * f), gp = 9.81 * p.drho / 1025, c1 = Math.sqrt(gp * p.H1 * p.H2 / (p.H1 + p.H2)), R = c1 / f;
+  const wE = M / R, T0 = p.dh / wE / 86400, N = Math.sqrt(gp / p.H1), us = Math.sqrt(tau / 1025), h = 1.7 * us / Math.sqrt(N * f);
+  return {f, tau, M, gp, c1, R, wE, T0, N, us, h, transit: L / (c1 * 86.4)};
+}
+async function initCalc() {
+  const c = await load("calc.json"), A = c.b1.assumptions;
+  const P = {U: A.U_along, lat: Math.abs(A.lat_deg), H1: A.H1, H2: A.H2, drho: A.drho, dh: A.dh_lift};
+  const box = document.getElementById("calc-in");
+  box.innerHTML = CIN.map(s => `<label><span>${s.lab}</span><input type="range" id="ci-${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${P[s.k]}"><output id="co-${s.k}">${fmt(P[s.k], s.step < 1 ? 2 : 0)}</output></label>`).join("");
+  const L = c.coast_length_km;
+  const upd = () => {
+    CIN.forEach(s => { P[s.k] = +document.getElementById("ci-" + s.k).value; document.getElementById("co-" + s.k).textContent = fmt(P[s.k], s.step < 1 ? 2 : 0); });
+    const o = calcOut(P, L);
+    const rows = [["Tegangan angin τ = ρₐC_DU²", o.tau, 3, "N/m²"], ["Transpor Ekman M = τ/(ρ₀f)", o.M, 2, "m²/s"], ["Gravitasi tereduksi g′ = gΔρ/ρ₀", o.gp, 3, "m/s²"],
+      ["Kecepatan Kelvin c₁ = √(g′H₁H₂/(H₁+H₂))", o.c1, 2, "m/s"], ["Radius deformasi R = c₁/f", o.R / 1e3, 0, "km"], ["Kecepatan upwelling w_E = M/R", o.wE * 86400, 1, "m/hari"],
+      ["Jeda angin ke SST T₀ = Δh/w_E", o.T0, 0, "hari"], ["Kedalaman campuran h = 1,7u*/√(Nf)", o.h, 0, "m"], ["Waktu tempuh Kelvin sepanjang pantai", o.transit, 1, "hari"]];
+    document.getElementById("calc-out").innerHTML = `<tr><th>Keluaran</th><th>Nilai</th></tr>` + rows.map(r => `<tr><td>${r[0]}</td><td class="n">${fmt(r[1], r[2])} ${r[3]}</td></tr>`).join("") +
+      `<tr><td class="small" colspan="2">Pembanding dari data: c₁ GLORYS di 8° LS = ${fmt(c.kelvin_theory.c1_8S_ms, 2)} m/s, R = ${fmt(c.kelvin_theory.R_8S_km, 0)} km; jeda angin ke SST teramati ≈ ${fmt(c.wind.lag_median_days, 0)} hari.</td></tr>`;
+    const Us = Array.from({length: 21}, (_, i) => 2 + i * 0.5);
+    Plotly.react("calc-chart", [
+      {x: Us, y: Us.map(u => calcOut(Object.assign({}, P, {U: u}), L).T0), name: "T₀ (hari)", line: {color: "#B23A48"}},
+      {x: Us, y: Us.map(u => calcOut(Object.assign({}, P, {U: u}), L).h), name: "h (m)", yaxis: "y2", line: {color: "#1F7A8C"}},
+      {x: [P.U], y: [o.T0], mode: "markers", marker: {color: "#B23A48", size: 10}, showlegend: false}],
+      lay({xaxis: {title: "U (m/s)"}, yaxis: {title: "T₀ (hari)", rangemode: "tozero"}, yaxis2: {title: "h (m)", overlaying: "y", side: "right", rangemode: "tozero"}, legend: {orientation: "h", y: -0.25}, margin: {l: 60, r: 60, t: 10, b: 70}}), PL);
+  };
+  CIN.forEach(s => document.getElementById("ci-" + s.k).addEventListener("input", upd));
+  upd();
+}
+
+/* ---------- 7. Skenario H8 ---------- */
+async function initH8() { document.getElementById("h8").innerHTML = NARR.h8; }
+
+/* ---------- 8. Metode dan data ---------- */
+async function initMethods() {
+  const c = await load("calc.json"), ds = await load("datasets.json");
+  if (ds) document.getElementById("dstab").innerHTML = `<tr><th>Kode</th><th>Data</th><th>Produk dan ID dataset</th><th>Versi</th><th>DOI</th><th>Domain</th><th>Periode</th><th>Diunduh</th></tr>` +
+    ds.rows.map(r => `<tr><td>${r.kode}</td><td>${r.nama}<br><span class="small">${r.variabel}</span></td><td>${r.produk}<br><span class="small">${r.dataset_id}</span></td><td>${r.versi}</td><td>${r.doi ? `<a href="https://doi.org/${r.doi}" target="_blank" rel="noopener">${r.doi}</a>` : ""}</td><td class="small">${r.lon_min ? `${r.lon_min}–${r.lon_max}° BT, ${r.lat_min}–${r.lat_max}°` : ""}${r.kedalaman ? "<br>" + r.kedalaman : ""}</td><td class="small">${r.periode}<br>${r.resolusi_waktu}</td><td class="small">${r.tanggal_unduh}</td></tr>`).join("");
+  document.getElementById("steps").innerHTML = NARR.steps.map(s => `<li>${tpl(s, {c})}</li>`).join("");
+  document.getElementById("limits").innerHTML = NARR.limits.map(s => `<li>${tpl(s, {c})}</li>`).join("");
+  document.getElementById("repo").innerHTML = NARR.repo;
+  document.getElementById("team").innerHTML = `<tr><th>Anggota</th><th>Tugas</th></tr>` + NARR.team.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+}
+
+(async () => {
+  await initStrip();
+  showTab("ringkasan");
+  const c = await load("calc.json");
+  if (c) document.getElementById("buildinfo").textContent = `Data turunan dibuat ${c.generated}.`;
+})();

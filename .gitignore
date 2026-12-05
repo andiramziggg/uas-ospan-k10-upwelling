@@ -1,0 +1,6 @@
+# Data mentah (beberapa GB) tidak masuk repositori; simpan di Google Drive
+data/raw/
+.venv/
+__pycache__/
+*.part
+*.idx
