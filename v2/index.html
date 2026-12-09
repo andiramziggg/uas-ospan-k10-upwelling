@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapan upwelling dimulai? Pantai selatan Sumatra, Jawa, dan Nusa Tenggara</title>
+<meta name="description" content="Kajian Kelompok 10 UAS Oseanografi Pantai FITB ITB: kapan musim upwelling dimulai dan berakhir di pantai selatan Sumatra, Jawa, dan Nusa Tenggara, 2015–2024.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="mark" href="#ringkasan" data-go="ringkasan" aria-label="Ke ringkasan">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 20 C8 14 12 24 18 18 S28 14 30 18" /><path d="M8 28 V22 M14 30 V21 M20 28 V20" class="up"/></svg>
+    <span><b>Upwelling pantai selatan</b><small>Kelompok 10, Oseanografi Pantai ITB</small></span>
+  </a>
+  <nav class="tabs" aria-label="Bagian kajian">
+    <button data-p="ringkasan"><i>1</i>Ringkasan</button>
+    <button data-p="peta"><i>2</i>Peta</button>
+    <button data-p="deret"><i>3</i>Deret waktu</button>
+    <button data-p="prediksi"><i>4</i>Prediksi vs hasil</button>
+    <button data-p="klaim"><i>5</i>Uji klaim</button>
+    <button data-p="kalkulator"><i>6</i>Bagaimana jika</button>
+    <button data-p="skenario"><i>7</i>Skenario H8</button>
+    <button data-p="metode"><i>8</i>Metode dan data</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 1. RINGKASAN ============ -->
+<section id="ringkasan" class="tab">
+  <div class="deck deck-hero">
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero-text">
+        <h1>Air dingin tidak datang serentak.</h1>
+        <p class="dek">Setiap musim timur, air dingin dan kaya nutrien naik ke permukaan di pantai selatan Sumatra, Jawa, dan Nusa Tenggara (<button type="button" class="term" data-term="upwelling">upwelling</button>). Putar satu tahun rata-rata 2015–2024 dan lihat dari mana ia mulai.</p>
+      </div>
+      <div class="coast">
+        <div class="clock" aria-live="polite">
+          <span class="clock-date" id="hz-date">–</span>
+          <span class="clock-count"><b id="hz-n">–</b> dari <span id="hz-tot">25</span> kotak pantai sedang upwelling</span>
+          <span class="clock-note" id="hz-note"></span>
+        </div>
+        <svg id="coastmap" role="img" aria-label="Peta 25 kotak pantai, diwarnai simpangan suhu permukaan laut pada tanggal terpilih"></svg>
+      </div>
+      <div class="scrub">
+        <button id="hz-play" class="play" type="button"><span class="ico" aria-hidden="true"></span><span class="lbl">Putar setahun</span></button>
+        <div class="track">
+          <div class="ticks" id="hz-ticks" aria-hidden="true"></div>
+          <input type="range" id="hz-day" min="1" max="365" value="174" aria-label="Hari dalam setahun">
+          <div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>Mei</span><span>Jun</span><span>Jul</span><span>Agu</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Des</span></div>
+        </div>
+      </div>
+      <div class="hero-legend">
+        <span class="ramp-wrap"><span class="ramp" id="hz-ramp"></span><span class="ramp-lab"><span>lebih dingin</span><span>rata-rata</span><span>lebih hangat</span></span></span>
+        <p>Warna kotak: suhu permukaan laut dibanding rata-rata tahunannya. Kotak berbingkai terang sedang upwelling. Garis kecil di atas slider menandai tanggal mulai tiap kotak. Klik kotak untuk membuka profilnya.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="wrap">
+      <div class="answer">
+        <article class="prose" id="sum-text"></article>
+        <aside class="facts" id="sum-facts"></aside>
+      </div>
+
+      <section class="block" aria-labelledby="cal-h">
+        <div class="block-head">
+          <h2 id="cal-h">Kalender musim per wilayah</h2>
+          <div class="seg" role="group" aria-label="Tampilan kalender" id="cal-mode">
+            <button type="button" data-mode="clim" class="on" aria-pressed="true">Rata-rata 2015–2024</button>
+            <button type="button" data-mode="year" aria-pressed="false">Per tahun</button>
+            <button type="button" data-mode="iod" aria-pressed="false">Prakiraan dari IOD</button>
+          </div>
+        </div>
+        <div class="cal-ctl" id="cal-ctl"></div>
+        <div class="cal" id="cal"></div>
+        <p class="note" id="cal-note"></p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2–8: dikerjakan berikutnya ============ -->
+<section id="peta" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Peta</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+<section id="deret" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Deret waktu</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+<section id="prediksi" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Prediksi vs hasil</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+<section id="klaim" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Uji klaim</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+<section id="kalkulator" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Bagaimana jika</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+<section id="skenario" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Skenario H8</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+<section id="metode" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Metode dan data</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+
+</main>
+
+<footer class="foot"><div class="wrap">Semua angka dibaca dari <code>data/derived/*.json</code> hasil <code>scripts/02_analisis.py</code>; tidak ada angka yang diketik tangan. <span id="buildinfo"></span></div></footer>
+
+<div id="pop" class="pop" role="dialog" hidden><p class="pop-t"></p><p class="pop-d"></p></div>
+
+<script src="js/narrative.js"></script>
+<script src="js/core.js"></script>
+<script src="js/t1-ringkasan.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
