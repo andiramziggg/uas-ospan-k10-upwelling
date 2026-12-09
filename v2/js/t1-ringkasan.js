@@ -64,7 +64,7 @@ async function initHero() {
     timer = setInterval(() => { const v = +slider.value + 2; if (v > 365) { slider.value = 365; draw(); return stop(); } slider.value = v; draw(); }, 45);
   });
   draw();
-  snow(document.querySelector("#ringkasan .snow"));
+
 }
 
 /* ---------- jawaban singkat: empat kartu temuan dengan grafik mini ---------- */

@@ -112,8 +112,64 @@ function showTab(p, push = true) {
   closePop(); tipHide(); scrollTo(0, 0);
   document.querySelectorAll(".tabs button").forEach(b => { const on = b.dataset.p === p; b.classList.toggle("on", on); if (on) { b.setAttribute("aria-current", "page"); b.scrollIntoView({block: "nearest", inline: "nearest"}); } else b.removeAttribute("aria-current"); });
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === p));
-  if (INIT[p] && !DONE[p]) { DONE[p] = true; INIT[p](); } else dispatchEvent(new Event("resize"));
+  const sec = document.getElementById(p);
+  if (!DONE[p]) { DONE[p] = true; snow(sec.querySelector(".snow")); Promise.resolve(INIT[p] && INIT[p]()).then(() => { fillHowto(sec); countUp(sec); }); }
+  else dispatchEvent(new Event("resize"));
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) { e.preventDefault(); showTab(a.dataset.go); } });
 document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.p)));
 addEventListener("popstate", () => showTab(location.hash.slice(1) || "ringkasan", false));
+
+/* ---------- Plotly: tema gelap (di bagian gelap) dan terang (di bagian terang) ---------- */
+Plotly.register({moduleType: "locale", name: "id", dictionary: {}, format: {days: ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"], shortDays: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], months: BULAN, shortMonths: BLN, date: "%d/%m/%Y", decimal: ",", thousands: "."}});
+const PL = {displaylogo: false, responsive: true, locale: "id", modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"]};
+const COL = {warm: "#E5735C", cold: "#3B8FB8", deep: "#1D5E86", cyan: "#5CC8E6", ink: "#0B2233", mut: "#4F6877", chl: "#5FAE6E", grey: "#9FB6C2"};
+function lay(o, dark) {
+  const fg = dark ? "#D9E9F0" : "#0B2233", mu = dark ? "#8DAFC0" : "#4F6877", grid = dark ? "rgba(158,221,240,.10)" : "rgba(11,34,51,.08)", ln = dark ? "rgba(158,221,240,.25)" : "#9FB6C2";
+  const AX = {gridcolor: grid, linecolor: ln, zeroline: false, ticks: "outside", ticklen: 4, tickcolor: ln, tickfont: {color: mu}, title: {font: {size: 13, color: mu}}};
+  const out = Object.assign({font: {family: "Hanken Grotesk, system-ui, sans-serif", size: 13, color: fg}, margin: {l: 60, r: 20, t: 20, b: 45},
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", hoverlabel: {font: {family: "Hanken Grotesk, sans-serif", size: 13}, bgcolor: "#0C2B43", bordercolor: "#5CC8E6", font_color: "#fff"},
+    legend: {font: {size: 12.5, color: fg}}}, o);
+  for (const k of Object.keys(out)) if (/^[xy]axis\d*$/.test(k)) { const a = out[k]; out[k] = Object.assign({}, AX, a); if (typeof a.title === "string") out[k].title = {text: a.title, font: AX.title.font}; }
+  if (!out.xaxis) out.xaxis = Object.assign({}, AX); if (!out.yaxis) out.yaxis = Object.assign({}, AX);
+  out.hoverlabel.font = {family: "Hanken Grotesk, sans-serif", size: 13, color: "#fff"};
+  return out;
+}
+function plotlyScale(name) { const s = CMAPS[name]; return s.map((c, i) => [i / (s.length - 1), c]); }
+let ONSET_RANGE = [130, 250];
+function onsetColor(doy) { if (doy == null || !isFinite(doy)) return "#9aa7ae"; return rgb(cmap("onset", (doy - ONSET_RANGE[0]) / (ONSET_RANGE[1] - ONSET_RANGE[0]))); }
+function nearest(a, x) { let b = 0, e = 1e9; a.forEach((v, i) => { const d = Math.abs(v - x); if (d < e) { e = d; b = i; } }); return b; }
+
+/* ---------- judul, kalimat inti, dan "cara membaca" ---------- */
+function fillHeads() {
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = NARR.tabs[e.dataset.t]?.t || ""; });
+  document.querySelectorAll("[data-g]").forEach(e => { const g = NARR.tabs[e.dataset.g]?.g; e.innerHTML = g ? T(g, {c: D["calc.json"] || {}}) : ""; e.hidden = !g; });
+}
+function fillHowto(root) { (root || document).querySelectorAll("details.howto").forEach(d => { const div = d.querySelector("div"); if (div && !div.innerHTML && NARR.howto[d.dataset.howto]) div.innerHTML = terms(NARR.howto[d.dataset.howto]); }); }
+
+/* ---------- efek kecil ---------- */
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// sorot kursor di bagian gelap dan kartu instrumen
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest(".deck, .instrument, .glass"); if (!t) return;
+  const r = t.getBoundingClientRect(); t.style.setProperty("--mx", (e.clientX - r.left) + "px"); t.style.setProperty("--my", (e.clientY - r.top) + "px");
+}, {passive: true});
+// riak saat tombol ditekan
+document.addEventListener("pointerdown", e => {
+  if (REDUCED) return;
+  const b = e.target.closest(".play, .seg button, .tabs button, .chipset button, .chips button, .dr-go"); if (!b) return;
+  const r = b.getBoundingClientRect(), s = document.createElement("span"); s.className = "ripple";
+  const d = Math.max(r.width, r.height); s.style.width = s.style.height = d + "px"; s.style.left = (e.clientX - r.left - d / 2) + "px"; s.style.top = (e.clientY - r.top - d / 2) + "px";
+  b.appendChild(s); setTimeout(() => s.remove(), 600);
+});
+// angka menghitung naik saat pertama terlihat: <span data-count="115" data-d="0">
+function countUp(root) {
+  (root || document).querySelectorAll("[data-count]:not([data-done])").forEach(el => {
+    el.dataset.done = 1; const to = +el.dataset.count, d = +(el.dataset.d || 0);
+    if (REDUCED || !isFinite(to)) { el.textContent = fmt(to, d); return; }
+    const io = new IntersectionObserver((es, o) => es.forEach(en => { if (!en.isIntersecting) return; o.disconnect();
+      const t0 = performance.now(), dur = 900; const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e, d); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }));
+    io.observe(el);
+  });
+}
+function num(v, d = 0) { return `<span data-count="${v}" data-d="${d}">${fmt(v, d)}</span>`; }

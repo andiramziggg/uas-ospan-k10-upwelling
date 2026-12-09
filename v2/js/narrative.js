@@ -128,7 +128,49 @@ window.NARR = {
     ["c1", "c\u2081 (kecepatan Kelvin baroklinik)", "Kecepatan rambat naik-turunnya termoklin sebagai gelombang Kelvin mode pertama."],
     ["coriolis", "Coriolis (f)", "Efek rotasi Bumi yang membelokkan arus. Nol di ekuator dan makin besar ke arah kutub."]
   ],
-  h8: `<p><b>Skenario tambahan dari dosen akan diumumkan pada H8.</b> Bagian ini akan diisi dengan pertanyaan skenario, jawaban dengan kerangka yang sama (data, hitungan, kesimpulan), dan grafik pendukung.</p>`,
+  /* ---- v2: teks untuk tab 2-8 ---- */
+  tabs: {
+    peta: {t: "Peta bulan demi bulan", g: "Mulai pertengahan tahun, pita air dingin dan klorofil tinggi muncul di sepanjang pantai selatan, lebih dulu di Nusa Tenggara. Pada saat yang sama panah angin mengarah ke barat, sejajar pantai."},
+    deret: {t: "Bagaimana air dingin bisa naik", g: "Gulir pelan-pelan: gambar di samping berubah mengikuti tiap langkah proses, dari angin sampai gelombang Kelvin."},
+    prediksi: {t: "Tebakan proposal dibanding data", g: ""},
+    klaim: {t: "Benarkah upwelling serentak?", g: "Klaim ini kami uji dengan tiga pertanyaan: apakah serentak, apakah langsung, dan apakah sama setiap tahun."},
+    kalkulator: {t: "Bagaimana jika kondisinya berubah?", g: "Geser masukan di kanan. Gambar penampang, panah, dan angka berubah mengikuti rumus sederhana dari proposal. Nilai awal diambil dari data lokasi kami."},
+    skenario: {t: "Kapan laut paling subur?", g: ""},
+    metode: {t: "Dari mana setiap angka berasal", g: "Semua angka di dashboard dihitung oleh skrip Python di repositori dan dibaca dari file JSON. Klik tiap tahap untuk melihat isinya."}
+  },
+  story: [
+    {t: "Angin tenggara mulai bertiup", s: "Mulai sekitar April, angin tenggara bertiup sejajar pantai ke arah barat. Angin ini datang lebih dulu di Nusa Tenggara."},
+    {t: "Air permukaan terdorong ke laut lepas", s: "Rotasi Bumi membelokkan aliran air permukaan ke kiri arah angin, jadi air terdorong menjauhi pantai. Besarnya sekitar {c.compare.4.obs:1} m² per detik untuk tiap meter garis pantai ([[transpor Ekman]])."},
+    {t: "Air dingin naik dari bawah", s: "Kekosongan di dekat pantai diisi air dingin dan kaya nutrien dari bawah [[termoklin]]. Pita yang terpengaruh lebarnya sekitar {c.kelvin_theory.R_8S_km:0} km ([[radius deformasi]])."},
+    {t: "Gelombang Kelvin ikut campur", s: "[[Gelombang Kelvin]] dari Samudra Hindia merambat ke timur menyusuri pantai sekitar {c.kelvin_obs.speed_km_day:0} km/hari. Pada Mei–Juni ia menekan termoklin di Jawa Tengah dari {c.kelvin_theory.D20_region_m.Jawa Tengah.apr:0} m ke {c.kelvin_theory.D20_region_m.Jawa Tengah.jun:0} m, sehingga pendinginan tertunda."},
+    {t: "Laut dingin dan subur", s: "Setelah termoklin terangkat, [[SST]] turun dan [[klorofil]] naik: mulai di NTT sekitar {doy:c.regions.NTT.onset_doy}, lalu merambat ke barat sampai Sumatra sekitar {doy:c.regions.Sumatra.onset_doy}."}
+  ],
+  layercards: [
+    ["sst", "Suhu permukaan (SST)", "Cari pita biru di dekat pantai selatan pada Juni–Oktober. Itu air dingin hasil upwelling."],
+    ["sst_anom", "Simpangan SST", "Biru berarti lebih dingin dari biasanya. Pilih satu tahun untuk melihat tahun IOD positif atau negatif."],
+    ["chl", "Klorofil-a", "Hijau-kuning di pantai berarti lebih subur. Polanya mengikuti pita air dingin dengan sedikit terlambat."],
+    ["sla", "Muka laut (SLA)", "Biru berarti muka laut turun, tanda termoklin terangkat. Lapisan ini meluas sampai ekuator untuk melihat jalur gelombang Kelvin."]
+  ],
+  h8: {
+    q: "Dinas KP ingin tahu <b>kapan perairan pantai selatan paling subur</b>, berapa lama masa subur bertahan, dan seberapa besar beda tahun IOD positif dan negatif, untuk menjadwalkan penangkapan ikan pelagis kecil. Skenario ini memakai variabel berbeda dari kajian utama: [[klorofil]]-a dari satelit (GlobColour L4), bukan SST dan angin.",
+    mech: "Air yang naik saat upwelling membawa nutrien. Begitu nutrien sampai di lapisan yang terkena cahaya, fitoplankton tumbuh berlipat dalam beberapa hari sampai dua minggu, dan klorofil-a naik. Saat angin melemah dan nutrien habis, kesuburan turun lebih dulu daripada suhu.",
+    finds: [
+      {k: "peak", t: "Puncak subur dekat puncak dingin", s: "Klorofil mencapai puncak sekitar {h.obs.peak_lag:0} hari setelah SST terdingin (median 25 kotak). Di NTT puncaknya sekitar {doy:h.regions.NTT.peak}, di Jawa Timur–Bali {doy:h.regions.Jawa Timur-Bali.peak}."},
+      {k: "mag", t: "Paling subur di Jawa Timur–Bali", s: "Di puncak musim, klorofil naik sekitar {h.obs.peak_ratio:1} kali dari median tahunannya. Puncak tertinggi di {h.peak_region}, sekitar {h.regions.Jawa Timur-Bali.peak_mg:2} mg/m³."},
+      {k: "dur", t: "Masa subur lebih pendek", s: "Musim subur mulai sekitar {h.obs.onset_lag:0} hari setelah air dingin datang, dan secara keseluruhan sekitar {h.obs.season_short:0} hari lebih pendek dari musim dingin SST."},
+      {k: "iod", t: "Tahun IOD positif jauh lebih subur", s: "Rata-rata klorofil Juni–Oktober pada tahun IOD positif {h.composite_iod.positif:1} kali rata-ratanya, pada tahun IOD negatif hanya {h.composite_iod.negatif:1} kali. Korelasi dengan DMI Sep–Nov r = {h.r_dmi_son:2}."}
+    ],
+    kkp: "<b>Untuk jadwal penangkapan pelagis kecil:</b> kesuburan mulai naik sekitar {h.obs.onset_lag:0} hari setelah air mulai dingin, dan memuncak hampir bersamaan dengan saat air paling dingin. Masa subur berakhir lebih awal daripada suhu. Pada tahun yang diprakirakan IOD positif, siapkan musim yang lebih panjang dan lebih subur; pada tahun IOD negatif, klorofil musim timur rata-rata hanya {h.composite_iod.negatif:1} kali normal.",
+    limits: "Klorofil L4 gap-free mengisi celah awan dengan interpolasi, jadi sebagian nilai bukan pengamatan langsung. Klorofil satelit hanya mewakili lapisan atas (beberapa meter sampai puluhan meter), dan puncak di bawah permukaan tidak terlihat."
+  },
+  pipeline: [
+    ["Unduh", "Notebook <code>Download_Data_UAS_K10.ipynb</code> dan <code>Download_ERA5_*.ipynb</code> mengambil data CMEMS, ERA5, dan indeks iklim 2015–2024 ke <code>data/raw/</code> (beberapa GB, tidak masuk repositori)."],
+    ["Angin harian", "<code>scripts/00_era5_harian.py</code> merata-ratakan angin ERA5 per jam menjadi harian."],
+    ["Reduksi", "<code>scripts/01_reduksi_data.py</code> meringkas data mentah menjadi deret harian per kotak pantai dan peta bulanan 0,25° di <code>data/interim/</code>."],
+    ["Analisis", "<code>scripts/02_analisis.py</code> dan <code>scripts/03_h8_klorofil.py</code> menghitung semua angka (awal musim, c₁, R, jeda, IOD, H8) dan menulis <code>data/derived/*.json</code>."],
+    ["Dashboard", "Halaman ini hanya membaca file JSON tersebut. Prediksi H3 dan H8 dikunci di <code>b1_predictions.json</code> dan <code>h8_predictions.json</code> sebelum data dianalisis."]
+  ],
+  h8old: `<p><b>Skenario tambahan dari dosen akan diumumkan pada H8.</b> Bagian ini akan diisi dengan pertanyaan skenario, jawaban dengan kerangka yang sama (data, hitungan, kesimpulan), dan grafik pendukung.</p>`,
   steps: [
     "Unduh data dengan <code>Download_Data_UAS_K10.ipynb</code> dan <code>Download_ERA5_*.ipynb</code>. ID produk, versi, domain, dan tanggal unduh tercatat di tabel Dataset.",
     "Tentukan 25 kotak pantai per 1° bujur (100–125° BT): pita 0–100 km dari pantai selatan daratan besar, dengan masker daratan dari SST ESA CCI.",

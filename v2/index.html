@@ -93,14 +93,177 @@
   </div>
 </section>
 
-<!-- ============ 2–8: dikerjakan berikutnya ============ -->
-<section id="peta" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Peta</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
-<section id="deret" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Deret waktu</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
-<section id="prediksi" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Prediksi vs hasil</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
-<section id="klaim" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Uji klaim</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
-<section id="kalkulator" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Bagaimana jika</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
-<section id="skenario" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Skenario H8</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
-<section id="metode" class="tab"><div class="deck"><div class="wrap"><h2 class="tab-title">Metode dan data</h2><p class="dek">Bagian ini sedang dibangun.</p></div></div></section>
+<!-- ============ 2. PETA ============ -->
+<section id="peta" class="tab">
+  <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+    <header class="thead"><span class="tnum">2</span><div><h1 class="tab-title" data-t="peta"></h1><p class="dek" data-g="peta"></p></div></header>
+    <div class="mapstage">
+      <div id="map" role="application" aria-label="Peta interaktif"></div>
+      <div class="mapctl glass">
+        <div class="chipset" id="m-layer" role="group" aria-label="Lapisan"></div>
+        <div class="mrow"><span class="mbig" id="m-mlabel"></span><select id="m-period" aria-label="Periode"></select></div>
+        <div class="mrow"><button id="m-play" class="play sm" type="button" aria-label="Putar bulan"><span class="ico" aria-hidden="true"></span></button><input type="range" id="m-month" min="1" max="12" value="8" aria-label="Bulan"></div>
+        <div class="mlegend" id="m-legend"></div>
+        <label class="tg"><input type="checkbox" id="m-wind" checked><span>Panah angin ERA5</span></label>
+        <label class="tg"><input type="checkbox" id="m-box" checked><span>Kotak pantai (warna = tanggal mulai)</span></label>
+        <div class="mlegend" id="m-box-leg"></div>
+        <p class="mcur" id="m-cursor">Arahkan kursor ke peta untuk membaca nilainya.</p>
+      </div>
+    </div>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
+  <div class="sheet"><div class="wrap">
+    <h2>Cara membaca tiap lapisan</h2>
+    <p class="lead">Klik salah satu kartu untuk menampilkan lapisan itu di peta.</p>
+    <div class="finds" id="layercards"></div>
+    <aside class="callout" id="m-callout"></aside>
+  </div></div>
+</section>
+
+<!-- ============ 3. DERET WAKTU ============ -->
+<section id="deret" class="tab">
+  <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+    <header class="thead"><span class="tnum">3</span><div><h1 class="tab-title" data-t="deret"></h1><p class="dek" data-g="deret"></p></div></header>
+    <div class="story">
+      <figure class="story-fig" id="story-fig" data-step="0"></figure>
+      <ol class="story-steps" id="story-steps"></ol>
+    </div>
+    <div class="instrument inst-in">
+      <div class="inst-head"><div><h2>Jejak gelombang Kelvin</h2><p>Titik-titik di peta adalah muka laut tersaring di sepanjang jalur dari ekuator ke pantai Sumatra dan Jawa. Putar dan lihat denyutnya bergerak ke timur.</p></div>
+        <div class="chipset" id="k-year" role="group" aria-label="Tahun"></div></div>
+      <div class="kgrid"><svg id="k-map" role="img" aria-label="Animasi muka laut sepanjang jalur gelombang Kelvin"></svg>
+        <div class="kside"><div class="kdate" id="k-date">–</div><div class="mrow"><button id="k-play" class="play sm" type="button" aria-label="Putar animasi Kelvin"><span class="ico" aria-hidden="true"></span></button><input type="range" id="k-day" min="0" max="364" value="120" aria-label="Hari"></div><div class="mlegend" id="k-leg"></div><p class="note" id="k-note"></p></div></div>
+      <div id="kelvin" class="chart dark"></div>
+    </div>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
+  <div class="sheet"><div class="wrap">
+    <div class="block-head"><h2>Diagram Hovmöller</h2><div class="ctl"><select id="h-var" aria-label="Variabel"></select><select id="h-period" aria-label="Periode"></select></div></div>
+    <details class="howto" data-howto="hov"><summary>Cara membaca</summary><div></div></details>
+    <div class="panel-l"><div id="hov" class="chart tall"></div></div>
+    <p class="note">Klik baris mana saja di diagram untuk membuka profil kotak itu.</p>
+    <div class="block-head" style="margin-top:44px"><h2 id="s-title">Deret waktu satu kotak</h2><div class="ctl"><select id="s-box" aria-label="Kotak"></select><select id="s-year" aria-label="Tahun"></select></div></div>
+    <details class="howto" data-howto="series"><summary>Cara membaca</summary><div></div></details>
+    <div class="panel-l"><div id="series" class="chart xtall"></div></div>
+  </div></div>
+</section>
+
+<!-- ============ 4. PREDIKSI ============ -->
+<section id="prediksi" class="tab">
+  <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+    <header class="thead"><span class="tnum">4</span><div><h1 class="tab-title" data-t="prediksi"></h1><p class="dek" data-g="prediksi"></p></div></header>
+    <div class="score">
+      <svg id="score-ring" viewBox="0 0 220 220" role="img" aria-label="Jumlah prediksi yang cocok"></svg>
+      <div><p class="score-txt" id="score-txt"></p><div class="chipset" id="pred-filter" role="group" aria-label="Saring kartu"></div></div>
+    </div>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
+  <div class="sheet"><div class="wrap">
+    <p class="lead" id="pred-lead"></p>
+    <details class="howto" data-howto="pred"><summary>Cara membaca</summary><div></div></details>
+    <div id="predlist" class="predlist"></div>
+  </div></div>
+</section>
+
+<!-- ============ 5. UJI KLAIM ============ -->
+<section id="klaim" class="tab">
+  <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+    <header class="thead"><span class="tnum">5</span><div><h1 class="tab-title" data-t="klaim"></h1><p class="dek" data-g="klaim"></p></div></header>
+    <div class="claimrow"><blockquote class="claim">Upwelling terjadi serentak di sepanjang pantai selatan begitu angin tenggara datang.</blockquote><div class="stamp" id="stamp"></div></div>
+    <p class="verdict" id="verdict"></p>
+    <div class="evgrid" id="evidence"></div>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
+  <div class="sheet"><div class="wrap">
+    <div class="two">
+      <div><h2>Awal upwelling, angin, dan Kelvin</h2><details class="howto" data-howto="claim"><summary>Cara membaca</summary><div></div></details><div class="panel-l"><div id="claimchart" class="chart"></div></div><p class="note" id="claimnote"></p></div>
+      <div><h2>Lama musim menurut IOD</h2><div class="panel-l"><div id="iodchart" class="chart"></div></div></div>
+    </div>
+    <h2 style="margin-top:48px">Rincian per tahun</h2>
+    <div class="panel-l tblwrap"><table id="yeartab" class="tbl"></table></div>
+  </div></div>
+</section>
+
+<!-- ============ 6. KALKULATOR ============ -->
+<section id="kalkulator" class="tab">
+  <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+    <header class="thead"><span class="tnum">6</span><div><h1 class="tab-title" data-t="kalkulator"></h1><p class="dek" data-g="kalkulator"></p></div></header>
+    <div class="calc">
+      <figure class="xsec"><svg id="xsec" viewBox="0 0 640 360" role="img" aria-label="Penampang pantai yang berubah mengikuti masukan"></svg>
+        <div class="bignums" id="bignums"></div></figure>
+      <div class="glass calc-in">
+        <div class="seg seg-d" role="group" aria-label="Nilai awal" id="calc-mode"><button type="button" data-mode="data" class="on" aria-pressed="true">Nilai dari data</button><button type="button" data-mode="h3" aria-pressed="false">Asumsi proposal H3</button></div>
+        <div id="calc-in" class="sliders"></div>
+      </div>
+    </div>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
+  <div class="sheet"><div class="wrap">
+    <div class="two">
+      <div><h2>Semua keluaran</h2><div class="panel-l"><table id="calc-out" class="tbl"></table></div></div>
+      <div><h2>Kalau hanya angin yang diubah</h2><div class="panel-l"><div id="calc-chart" class="chart"></div></div></div>
+    </div>
+    <aside class="callout" id="calc-callout"></aside>
+  </div></div>
+</section>
+
+<!-- ============ 7. SKENARIO H8 ============ -->
+<section id="skenario" class="tab">
+  <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+    <header class="thead"><span class="tnum">7</span><div><h1 class="tab-title" data-t="skenario"></h1><p class="dek" data-g="skenario"></p></div></header>
+    <div class="instrument inst-in">
+      <div class="inst-head"><div><h2>Kalender kesuburan</h2><p>Warna menunjukkan klorofil-a dibanding median tahunannya, rata-rata 2015–2024. Garis putih menandai musim air dingin (SST).</p></div>
+        <div class="seg seg-d" role="group" aria-label="Tampilan" id="h8-mode"><button type="button" data-mode="ratio" class="on" aria-pressed="true">Dibanding median</button><button type="button" data-mode="mg" aria-pressed="false">mg/m³</button></div></div>
+      <div id="h8-cal" class="h8cal"></div>
+    </div>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
+  <div class="sheet"><div class="wrap">
+    <div class="scen"><h2>Skenario dari kelompok</h2><p class="lead" id="h8-q"></p><p class="mech" id="h8-mech"></p></div>
+    <div class="finds" id="h8-finds"></div>
+    <aside class="callout" id="h8-kkp"></aside>
+    <div class="two" style="margin-top:48px">
+      <div><h2>Prediksi dibanding data</h2><p class="note" id="h8-lock"></p><div id="h8-pred" class="h8pred"></div></div>
+      <div><h2>Klorofil musim timur dan IOD</h2><div class="panel-l"><div id="h8-year" class="chart"></div></div><p class="note" id="h8-yearnote"></p></div>
+    </div>
+    <p class="note" id="h8-limit" style="margin-top:28px"></p>
+  </div></div>
+</section>
+
+<!-- ============ 8. METODE ============ -->
+<section id="metode" class="tab">
+  <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+    <header class="thead"><span class="tnum">8</span><div><h1 class="tab-title" data-t="metode"></h1><p class="dek" data-g="metode"></p></div></header>
+    <ol class="pipe" id="pipe"></ol>
+    <div class="pipe-detail glass" id="pipe-detail" aria-live="polite"></div>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
+  <div class="sheet"><div class="wrap">
+    <h2>Dataset</h2>
+    <div id="dslist" class="dslist"></div>
+    <div class="two" style="margin-top:44px">
+      <div><h2>Langkah pengolahan</h2><ol id="steps" class="steps"></ol></div>
+      <div><h2>Keterbatasan</h2><ul id="limits" class="limits"></ul></div>
+    </div>
+    <div class="block-head" style="margin-top:44px"><h2 id="kamus">Kamus istilah</h2><input type="search" id="gloss-q" placeholder="Cari istilah, misalnya termoklin" aria-label="Cari istilah"></div>
+    <dl id="glosslist" class="glosslist"></dl>
+    <div class="two" style="margin-top:44px">
+      <div><h2>Repositori dan reprodusibilitas</h2><p class="body" id="repo"></p></div>
+      <div><h2>Pembagian kerja</h2><p class="body" id="teamnote"></p><table class="tbl" id="team"></table></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- laci profil kotak -->
+<aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="dr-title">
+  <div class="dr-head"><div><p class="dr-k" id="dr-k"></p><h2 id="dr-title"></h2></div><button type="button" class="dr-x" id="dr-x" aria-label="Tutup profil">×</button></div>
+  <div class="dr-stats" id="dr-stats"></div>
+  <div id="dr-c1" class="chart sm dark"></div>
+  <div id="dr-c2" class="chart sm dark"></div>
+  <div id="dr-c3" class="chart sm dark"></div>
+  <button type="button" class="dr-go" id="dr-go">Buka deret waktu kotak ini</button>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
 
 </main>
 
@@ -111,6 +274,14 @@
 <script src="js/narrative.js"></script>
 <script src="js/core.js"></script>
 <script src="js/t1-ringkasan.js"></script>
+<script src="js/drawer.js"></script>
+<script src="js/t2-peta.js"></script>
+<script src="js/t3-deret.js"></script>
+<script src="js/t4-prediksi.js"></script>
+<script src="js/t5-klaim.js"></script>
+<script src="js/t6-kalkulator.js"></script>
+<script src="js/t7-skenario.js"></script>
+<script src="js/t8-metode.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
