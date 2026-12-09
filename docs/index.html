@@ -41,7 +41,7 @@
   <div class="hero">
     <div class="hero-head">
       <h1>Kapan upwelling dimulai?</h1>
-      <p class="dek">Pantai selatan Sumatra, Jawa, dan Nusa Tenggara, klimatologi 2015–2024. Putar setahun dan lihat di mana air dingin muncul lebih dulu.</p>
+      <p class="dek">Setiap musim timur, air dingin naik ke permukaan di pantai selatan Sumatra, Jawa, dan Nusa Tenggara (<button type="button" class="term" data-term="upwelling">upwelling</button>). Tekan putar untuk melihat urutannya sepanjang tahun, rata-rata 2015–2024.</p>
     </div>
     <div class="hero-body">
       <div class="clock" aria-live="polite">
@@ -62,7 +62,7 @@
       </div>
       <div class="hz-legend">
         <span class="rampbox"><span class="ramp" id="hz-ramp"></span><span class="ramp-lab"><span>−3</span><span>0</span><span>+3 °C</span></span></span>
-        <span class="small-on-dark">Simpangan SST dari rata-rata tahunan. Bingkai putih: sedang upwelling. Garis kecil di atas slider: tanggal awal tiap kotak. Klik kotak untuk deret waktunya.</span>
+        <span class="small-on-dark">Warna kotak: suhu permukaan dibanding rata-rata tahunannya (biru = lebih dingin). Bingkai putih: kotak yang sedang upwelling. Garis kecil di atas slider: tanggal mulai tiap kotak. Klik kotak untuk melihat deret waktunya.</span>
       </div>
     </div>
   </div>
@@ -73,15 +73,66 @@
       <div class="kpis" id="sum-kpi"></div>
       <h3>Awal dan akhir musim per wilayah</h3>
       <table class="tbl" id="regtab"></table>
-      <h3>Tanggal awal, akhir, dan angin per bujur</h3>
-      <div id="sum-chart" class="chart"></div>
     </aside>
   </div>
+
+  <section class="mech" aria-labelledby="mech-h">
+    <h2 class="sec" id="mech-h">Kenapa air dingin naik di pantai selatan?</h2>
+    <div class="mech-figs">
+      <figure>
+        <svg viewBox="0 0 400 230" role="img" aria-label="Peta skematik dilihat dari atas: angin tenggara bertiup ke barat sejajar pantai, air permukaan terdorong ke selatan menjauhi pantai, dan pita air dingin muncul di dekat pantai">
+          <rect width="400" height="230" class="sea"/>
+          <path class="coldband" d="M0,84 C15,88 35,82 60,86 C120,96 180,76 240,84 C300,92 340,70 400,78 L400,112 C340,104 300,126 240,118 C180,110 120,130 60,120 C35,116 15,122 0,118 Z"/>
+          <path class="land" d="M0,0 H400 V78 C340,70 300,92 240,84 C180,76 120,96 60,86 C35,82 15,88 0,84 Z"/>
+          <text class="lab" x="18" y="34">Jawa</text>
+          <text class="lab it" x="390" y="220" text-anchor="end">Samudra Hindia</text>
+          <g class="north"><path d="M372,46 V18 M366,26 L372,16 L378,26"/><text x="372" y="60" text-anchor="middle">U</text></g>
+          <g class="wind"><path d="M350,176 L262,154"/><path d="M272,151 L262,154 L270,161"/><path d="M228,186 L140,164"/><path d="M150,161 L140,164 L148,171"/></g>
+          <text class="lab sm" x="120" y="196">angin tenggara</text>
+          <g class="ekman"><path d="M96,104 V150"/><path d="M90,142 L96,152 L102,142"/><path d="M196,98 V144"/><path d="M190,136 L196,146 L202,136"/></g>
+          <circle class="mk" cx="300" cy="150" r="10"/><text class="mkt" x="300" y="154">1</text>
+          <circle class="mk" cx="120" cy="140" r="10"/><text class="mkt" x="120" y="144">2</text>
+          <circle class="mk" cx="330" cy="98" r="10"/><text class="mkt" x="330" y="102">3</text>
+        </svg>
+        <figcaption>Dilihat dari atas</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 400 230" role="img" aria-label="Penampang dari pantai ke laut lepas: air permukaan bergerak ke laut lepas, termoklin terangkat di dekat pantai, dan air dingin naik">
+          <path class="warm" d="M60,40 H400 V150 C330,150 260,146 200,130 C160,118 120,100 80,92 Z"/>
+          <path class="cold" d="M80,92 C120,100 160,118 200,130 C260,146 330,150 400,150 V230 H60 Z"/>
+          <path class="tc-old" d="M120,150 H400"/>
+          <path class="tc" d="M80,92 C120,100 160,118 200,130 C260,146 330,150 400,150"/>
+          <path class="land" d="M0,30 H64 L112,230 H0 Z"/>
+          <path class="surf" d="M60,40 H400"/>
+          <g class="ekman"><path d="M150,54 H290"/><path d="M280,48 L292,54 L280,60"/></g>
+          <g class="up"><path d="M132,178 V112"/><path d="M126,122 L132,110 L138,122"/><path d="M168,186 V132"/><path d="M162,142 L168,130 L174,142"/></g>
+          <text class="lab sm" x="300" y="80">air hangat</text>
+          <text class="lab sm" x="300" y="200">air dingin</text>
+          <text class="lab sm" x="394" y="170" text-anchor="end">termoklin sebelum angin</text>
+          <text class="lab sm" x="210" y="122">termoklin terangkat</text>
+          <text class="lab" x="8" y="22">pantai</text>
+          <text class="lab" x="392" y="22" text-anchor="end">laut lepas</text>
+          <path class="dim" d="M112,216 H250 M112,210 V222 M250,210 V222"/>
+          <text class="lab sm" x="181" y="212" text-anchor="middle">lebar ≈ R</text>
+          <circle class="mk" cx="220" cy="70" r="10"/><text class="mkt" x="220" y="74">2</text>
+          <circle class="mk" cx="196" cy="168" r="10"/><text class="mkt" x="196" y="172">3</text>
+        </svg>
+        <figcaption>Penampang dari pantai ke laut lepas</figcaption>
+      </figure>
+    </div>
+    <ol class="mech-steps" id="mech-steps"></ol>
+  </section>
+
+  <section class="guide" aria-labelledby="guide-h">
+    <h2 class="sec" id="guide-h">Isi dashboard ini</h2>
+    <ol class="guide-list" id="guide"></ol>
+  </section>
 </section>
 
 <!-- 2. PETA -->
 <section id="peta" class="panel">
   <header class="phead"><span class="pnum">2</span><div><h2>Peta interaktif</h2><p class="q">Bagaimana suhu, klorofil, muka laut, dan angin berubah dari bulan ke bulan?</p></div></header>
+  <p class="gist" id="gist-peta"></p>
   <div class="mapwrap">
     <div id="map"></div>
     <div class="mapctl">
@@ -92,7 +143,9 @@
         <span class="row"><button id="m-play" class="play sm" aria-label="Putar animasi bulan"><span class="ico">▶</span></button><input type="range" id="m-month" min="1" max="12" value="8" aria-label="Bulan"></span>
       </div>
       <label class="chk"><input type="checkbox" id="m-wind" checked> Tegangan angin ERA5</label>
-      <label class="chk"><input type="checkbox" id="m-box" checked> Kotak pantai (warna = awal upwelling)</label>
+      <label class="chk"><input type="checkbox" id="m-box" checked> Kotak pantai (warna = tanggal mulai upwelling)</label>
+      <div id="m-box-leg" class="boxleg"></div>
+      <p id="m-desc" class="layerdesc"></p>
       <p id="m-info" class="small"></p>
       <p id="m-cursor" class="small mono"></p>
       <div id="m-box-info" class="boxinfo"></div>
@@ -103,11 +156,13 @@
 <!-- 3. DERET WAKTU -->
 <section id="deret" class="panel">
   <header class="phead"><span class="pnum">3</span><div><h2>Deret waktu</h2><p class="q">Kapan tiap kotak mendingin, dan adakah gelombang Kelvin yang lewat?</p></div></header>
+  <p class="gist" id="gist-deret"></p>
   <div class="ctlbar">
     <label>Variabel <select id="h-var"></select></label>
     <label>Periode <select id="h-period"></select></label>
   </div>
   <h3>Diagram Hovmöller: bujur terhadap hari dalam setahun</h3>
+  <details class="howto" data-howto="hov"><summary>Cara membaca</summary><div></div></details>
   <p class="small" id="h-note"></p>
   <div id="hov" class="chart tall"></div>
   <div class="ctlbar">
@@ -115,8 +170,10 @@
     <label>Tahun <select id="s-year"></select></label>
   </div>
   <h3 id="s-title">Deret waktu satu kotak</h3>
+  <details class="howto" data-howto="series"><summary>Cara membaca</summary><div></div></details>
   <div id="series" class="chart xtall"></div>
   <h3>Jejak gelombang Kelvin: SLA tersaring dari ekuator ke sepanjang pantai</h3>
+  <details class="howto" data-howto="kelvin"><summary>Cara membaca</summary><div></div></details>
   <p class="small" id="k-note"></p>
   <div id="kelvin" class="chart tall"></div>
 </section>
@@ -124,18 +181,21 @@
 <!-- 4. PREDIKSI -->
 <section id="prediksi" class="panel">
   <header class="phead"><span class="pnum">4</span><div><h2>Prediksi vs hasil</h2><p class="q">Seberapa dekat prediksi proposal H3 dengan yang ditunjukkan data?</p></div></header>
+  <p class="gist" id="gist-prediksi"></p>
   <p class="lead" id="pred-lead"></p>
-  <table id="predtab" class="tbl wide"></table>
+  <details class="howto" data-howto="pred"><summary>Cara membaca</summary><div></div></details>
+  <div id="predlist" class="predlist"></div>
 </section>
 
 <!-- 5. UJI KLAIM -->
 <section id="klaim" class="panel">
   <header class="phead"><span class="pnum">5</span><div><h2>Uji klaim</h2><p class="q">Benarkah upwelling terjadi serentak begitu angin tenggara datang?</p></div></header>
+  <p class="gist" id="gist-klaim"></p>
   <blockquote class="claim">Upwelling terjadi serentak di sepanjang pantai selatan begitu angin tenggara datang.</blockquote>
   <div id="verdict" class="verdict"></div>
   <div id="evidence" class="evgrid"></div>
   <div class="cols two">
-    <div><h3>Awal upwelling, awal angin, dan laju gelombang Kelvin</h3><div id="claimchart" class="chart"></div><p class="small" id="claimnote"></p></div>
+    <div><h3>Awal upwelling, awal angin, dan laju gelombang Kelvin</h3><details class="howto" data-howto="claim"><summary>Cara membaca</summary><div></div></details><div id="claimchart" class="chart"></div><p class="small" id="claimnote"></p></div>
     <div><h3>Lama musim menurut fase IOD</h3><div id="iodchart" class="chart"></div></div>
   </div>
   <h3>Rincian per tahun</h3>
@@ -145,11 +205,19 @@
 <!-- 6. KALKULATOR -->
 <section id="kalkulator" class="panel">
   <header class="phead"><span class="pnum">6</span><div><h2>Bagaimana jika</h2><p class="q">Apa yang berubah kalau angin, lintang, atau stratifikasi diubah?</p></div></header>
+  <p class="gist" id="gist-kalkulator"></p>
   <div class="cols two">
     <div>
-      <h3>Masukan</h3>
+      <div class="calc-head"><h3>Masukan</h3>
+        <div class="seg" role="group" aria-label="Nilai awal">
+          <button type="button" data-mode="data" class="on">Nilai dari data</button>
+          <button type="button" data-mode="h3">Asumsi proposal H3</button>
+        </div>
+      </div>
       <div id="calc-in" class="sliders"></div>
-      <p class="small">Nilai awal sama dengan asumsi proposal H3. Geser satu masukan lalu tebak arah perubahan keluaran sebelum melihat angkanya.</p>
+      <p class="small" id="calc-src"></p>
+      <h3>Coba tebak dulu</h3>
+      <div id="quiz" class="quiz"></div>
     </div>
     <div>
       <h3>Keluaran</h3>
@@ -169,13 +237,15 @@
 <section id="metode" class="panel">
   <header class="phead"><span class="pnum">8</span><div><h2>Metode dan data</h2><p class="q">Dari mana setiap angka berasal, dan apa batasannya?</p></div></header>
   <h3>Dataset</h3>
-  <div class="tblwrap"><table id="dstab" class="tbl wide"></table></div>
+  <div id="dslist" class="dslist"></div>
   <h3>Langkah pengolahan</h3>
   <ol id="steps" class="prose steps"></ol>
   <h3>Keterbatasan</h3>
   <ul id="limits" class="prose"></ul>
   <h3>Repositori dan reprodusibilitas</h3>
   <p class="prose" id="repo"></p>
+  <h3 id="kamus">Kamus istilah</h3>
+  <dl id="glosslist" class="glosslist"></dl>
   <h3>Pembagian kerja</h3>
   <p class="prose" id="teamnote"></p>
   <table class="tbl" id="team"></table>
@@ -184,6 +254,7 @@
 <footer>Semua angka dibaca dari <code>data/derived/*.json</code> hasil <code>scripts/02_analisis.py</code>; tidak ada angka yang diketik tangan. <span id="buildinfo"></span></footer>
 </main>
 </div>
+<div id="pop" class="pop" role="dialog" aria-modal="false" hidden><p class="pop-t"></p><p class="pop-d"></p></div>
 <script src="narrative.js"></script>
 <script src="app.js"></script>
 </body>

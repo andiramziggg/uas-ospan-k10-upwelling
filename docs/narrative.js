@@ -2,11 +2,11 @@
    {doy:c.x} = tanggal dari hari ke-x dalam setahun; {abs:c.x:d} = nilai mutlak; d = jumlah desimal. */
 window.NARR = {
   summary: `
-<p><b>Musim upwelling tidak dimulai serentak.</b> Air dingin muncul paling awal di Nusa Tenggara Timur, sekitar {doy:c.regions.NTT.onset_doy}, lalu bergeser ke barat: Jawa Tengah sekitar {doy:c.regions.Jawa Tengah.onset_doy}, Jawa Barat sekitar {doy:c.regions.Jawa Barat.onset_doy}, dan pantai Sumatra baru sekitar {doy:c.regions.Sumatra.onset_doy}. Dari ujung timur ke ujung barat selisihnya sekitar {c.onset.sst_spread_days:0} hari, atau bergeser rata-rata {c.onset.sst_prop.speed_km_day:0} km per hari.</p>
-<p><b>Angin tenggara memang pemicunya, tetapi laut tidak langsung dingin.</b> Angin tenggara juga datang lebih dulu di timur, dan suhu permukaan laut biasanya baru turun sekitar {c.wind.lag_median_days:0} hari setelah angin di pantai yang sama bertiup kencang.</p>
+<p><b>Musim [[upwelling]] tidak dimulai serentak.</b> Air dingin muncul paling awal di Nusa Tenggara Timur, sekitar {doy:c.regions.NTT.onset_doy}, lalu bergeser ke barat: Jawa Tengah sekitar {doy:c.regions.Jawa Tengah.onset_doy}, Jawa Barat sekitar {doy:c.regions.Jawa Barat.onset_doy}, dan pantai Sumatra baru sekitar {doy:c.regions.Sumatra.onset_doy}. Ujung timur dan ujung barat berselisih sekitar {c.onset.sst_spread_days:0} hari.</p>
+<p><b>Angin tenggara pemicunya, tetapi laut tidak langsung dingin.</b> Suhu permukaan laut ([[SST]]) biasanya baru turun sekitar {c.wind.lag_median_days:0} hari setelah angin di pantai yang sama bertiup kencang. Di Jawa jedanya paling panjang, kemungkinan karena [[termoklin]] sedang ditekan [[gelombang Kelvin]] dari Samudra Hindia.</p>
 <p><b>Musim juga berakhir dari timur ke barat.</b> Air kembali hangat sekitar {doy:c.regions.NTT.end_doy} di NTT dan sekitar {doy:c.regions.Sumatra.end_doy} di Sumatra.</p>
-<p><b>Tahun IOD positif berbeda jauh.</b> Pada tahun IOD positif musim rata-rata berlangsung {c.interannual.composite_iod.duration_mean_days.positif:0} hari, sedangkan pada tahun IOD negatif hanya {c.interannual.composite_iod.duration_mean_days.negatif:0} hari.</p>
-<p><b>Saran untuk peta prakiraan:</b> pakai tanggal awal dan akhir musim yang berbeda untuk tiap wilayah, seperti pada tabel di samping, bukan satu tanggal untuk seluruh pantai selatan. Mulai April, pantau angin tenggara di wilayah sendiri, suhu permukaan laut yang mulai turun, dan prakiraan IOD.</p>`,
+<p><b>Tiap tahun bisa berbeda jauh.</b> Pada tahun [[IOD]] positif musimnya rata-rata {c.interannual.composite_iod.duration_mean_days.positif:0} hari, pada tahun IOD negatif hanya {c.interannual.composite_iod.duration_mean_days.negatif:0} hari.</p>
+<p><b>Saran untuk peta prakiraan KKP:</b> pakai tanggal awal dan akhir musim per wilayah seperti tabel di samping, bukan satu tanggal untuk seluruh pantai selatan. Mulai April, pantau angin tenggara di wilayah sendiri, SST yang mulai turun, dan prakiraan IOD.</p>`,
   kpi: [
     {v: "{c.onset.sst_spread_days:0} hari", l: "selisih awal musim antara ujung timur dan ujung barat"},
     {v: "{c.onset.sst_prop.speed_km_day:0} km/hari", l: "laju rambat awal upwelling, {c.onset.sst_prop.direction}"},
@@ -35,13 +35,91 @@ window.NARR = {
   },
   evidence: {
     spread: {t: "Tidak serentak", s: "Awal upwelling di kotak paling timur dan paling barat berselisih {c.onset.sst_spread_days:0} hari. Awal musim bergeser {c.onset.sst_prop.direction} sekitar {c.onset.sst_prop.speed_km_day:0} km/hari (R² = {c.onset.sst_prop.r2:2})."},
-    lag: {t: "Tidak langsung", s: "SST baru turun sekitar {c.wind.lag_median_days:0} hari setelah angin tenggara di kotak yang sama mencapai separuh puncaknya. Sumber angin: {c.wind.source}."},
-    iod: {t: "Berubah antartahun", s: "Tahun IOD positif ({c.interannual.years_iod_pos}) rata-rata {c.interannual.composite_iod.duration_mean_days.positif:0} hari, tahun IOD negatif ({c.interannual.years_iod_neg}) {c.interannual.composite_iod.duration_mean_days.negatif:0} hari. ", s2: "Korelasi DMI (Sep–Nov) dengan lama musim r = {c.interannual.r_dmi_duration:2}; dengan anomali SST Jun–Okt r = {c.interannual.r_dmi_sstanom:2}."}
+    lag: {t: "Tidak langsung", s: "[[SST]] baru turun sekitar {c.wind.lag_median_days:0} hari setelah angin tenggara di kotak yang sama mencapai separuh puncaknya. Sumber angin: {c.wind.source}."},
+    iod: {t: "Berubah antartahun", s: "Tahun [[IOD]] positif ({c.interannual.years_iod_pos}) rata-rata {c.interannual.composite_iod.duration_mean_days.positif:0} hari, tahun IOD negatif ({c.interannual.years_iod_neg}) {c.interannual.composite_iod.duration_mean_days.negatif:0} hari. ", s2: "Korelasi DMI (Sep–Nov) dengan lama musim r = {c.interannual.r_dmi_duration:2}; dengan anomali SST Jun–Okt r = {c.interannual.r_dmi_sstanom:2}."}
   },
   claimnote: "Titik biru: tanggal awal pendinginan per kotak, beserta garis regresinya. Segitiga abu-abu: tanggal awal angin tenggara. Garis putus-putus merah: kalau awal musim dibawa gelombang Kelvin yang masuk dari barat (Sumatra) dengan c₁ = {c.kelvin_theory.c1_8S_ms:1} m/s, titik-titik akan mengikuti garis itu.",
   hovnote: "Warna menunjukkan simpangan dari rata-rata tahunan kotak tersebut. Titik hitam: awal pendinginan (ambang {c.settings.thr_C:1} °C, minimal {c.settings.minrun_days:0} hari berturut-turut). Lingkaran: akhir musim. Segitiga: awal angin tenggara.",
   knote: "SLA dikurangi klimatologi harian dan rata-rata bergerak 121 hari, lalu dihaluskan 5 hari. Sumbu tegak adalah jarak di sepanjang jalur dari 80° BT di ekuator ke pantai Sumatra lalu ke timur. Gelombang Kelvin tampak sebagai pita miring. Laju teramati: {c.kelvin_obs.speed_km_day:0} km/hari.",
-  predlead: "Prediksi diambil dari proposal H3 (<code>data/derived/b1_predictions.json</code>), yang dibuat sebelum data dianalisis. Nilai data dihitung oleh <code>scripts/02_analisis.py</code>.",
+  predlead: "Sebelum mengolah data, kami menebak angka-angka ini dengan rumus sederhana (proposal H3, <code>data/derived/b1_predictions.json</code>). Di sini tebakan itu dibandingkan dengan hasil data dari <code>scripts/02_analisis.py</code>.",
+
+  /* ---- lapisan pemahaman untuk pembaca mahasiswa oseanografi tingkat awal ---- */
+  mech: [
+    "Angin tenggara bertiup sejajar pantai ke arah barat. Anginnya datang lebih dulu di timur.",
+    "Rotasi Bumi membelokkan aliran air permukaan ke kiri arah angin (belahan bumi selatan), sehingga air permukaan terdorong menjauhi pantai. Aliran ini disebut [[transpor Ekman]].",
+    "Air dingin dan kaya nutrien dari bawah [[termoklin]] naik mengisi kekosongan di pita pantai selebar sekitar {c.kelvin_theory.R_8S_km:0} km ([[radius deformasi]]).",
+    "Prosesnya butuh waktu: SST baru turun sekitar {c.wind.lag_median_days:0} hari setelah angin bertiup. [[Gelombang Kelvin]] dari Samudra Hindia bisa menekan termoklin dan menunda upwelling."
+  ],
+  guide: [
+    ["peta", "Peta interaktif", "Lihat SST, klorofil, muka laut, dan angin bulan demi bulan."],
+    ["deret", "Deret waktu", "Ikuti kapan tiap kotak pantai mendingin, dan jejak gelombang Kelvin."],
+    ["prediksi", "Prediksi vs hasil", "Bandingkan tebakan proposal dengan hasil data, dan kenapa meleset."],
+    ["klaim", "Uji klaim", "Putusan untuk klaim \u201cupwelling serentak begitu angin datang\u201d."],
+    ["kalkulator", "Bagaimana jika", "Ubah angin, lintang, atau termoklin dan lihat akibatnya."],
+    ["skenario", "Skenario H8", "Jawaban untuk skenario tambahan dari dosen."],
+    ["metode", "Metode dan data", "Sumber data, langkah pengolahan, keterbatasan, dan kamus istilah."]
+  ],
+  gist: {
+    peta: "Mulai pertengahan tahun, pita biru (air dingin) dan hijau (klorofil tinggi) muncul di sepanjang pantai selatan, lebih dulu di Nusa Tenggara. Pada saat yang sama panah angin mengarah ke barat, sejajar pantai.",
+    deret: "Di diagram pertama, titik hitam (awal upwelling) membentuk garis miring: makin ke barat, makin lambat. Di diagram terakhir, pita miring menunjukkan gelombang Kelvin yang merambat ke timur sekitar {c.kelvin_obs.speed_km_day:0} km/hari.",
+    klaim: "Klaim ini kami uji dengan tiga pertanyaan: apakah serentak, apakah langsung, dan apakah sama setiap tahun.",
+    kalkulator: "Kalkulator ini memakai rumus sederhana dari proposal. Nilai awalnya diambil dari data lokasi kami. Geser satu masukan, lalu tebak arah perubahannya sebelum melihat angka."
+  },
+  howto: {
+    hov: "<p>Sumbu datar adalah waktu dalam setahun, sumbu tegak adalah bujur (bawah = Sumatra, atas = NTT). Setiap baris adalah satu [[kotak pantai]].</p><p>Biru berarti lebih dingin dari rata-rata tahunan kotak itu. Kalau upwelling dimulai serentak, titik hitam akan berbaris tegak. Karena titiknya miring ke kanan bawah, awal musim makin lambat ke arah barat.</p>",
+    series: "<p>Empat grafik ini berbagi sumbu waktu. Bagian yang diarsir adalah musim upwelling di kotak itu.</p><p>Saat upwelling: SST turun di bawah garis titik-titik (rata-rata), [[klorofil]] naik, [[SLA]] turun, dan lapisan campuran ([[MLD]]) menipis.</p>",
+    kelvin: "<p>Sumbu tegak adalah jarak di sepanjang jalur dari ekuator Samudra Hindia ke pantai Sumatra lalu ke timur sepanjang Jawa. Pita merah = muka laut naik, biru = turun.</p><p>Pita yang miring ke kanan atas berarti sinyal bergerak menjauh dari ekuator menyusuri pantai: itulah [[gelombang Kelvin]]. Makin landai miringnya, makin lambat gelombangnya.</p>",
+    claim: "<p>Kalau klaim benar, titik biru akan sejajar mendatar (tanggal sama di semua tempat) dan menempel pada segitiga (langsung setelah angin). Kenyataannya titik biru miring dan jauh di atas segitiga.</p>",
+    pred: "<p>Lingkaran kosong adalah prediksi proposal, titik penuh adalah hasil data. Makin jauh jaraknya, makin besar melesetnya. \u201cCocok\u201d berarti selisihnya paling besar 15%.</p>"
+  },
+  layerdesc: {
+    sst: "Suhu permukaan laut. Cari pita biru di dekat pantai selatan pada Juni\u2013Oktober: itulah air dingin hasil upwelling.",
+    sst_anom: "SST dibanding rata-ratanya. Biru = lebih dingin dari biasanya, merah = lebih hangat.",
+    chl: "Klorofil-a, penanda fitoplankton. Warna hijau-kuning di pantai selatan berarti perairan lebih subur karena nutrien terangkat.",
+    sla: "Tinggi muka laut dibanding rata-ratanya. Muka laut turun di dekat pantai biasanya berarti termoklin terangkat."
+  },
+  predshort: {
+    c1: "Model 2 lapis terlalu sederhana; stratifikasi sebenarnya membuat gelombang lebih cepat.",
+    R: "Mengikuti c\u2081, karena R = c\u2081/|f|.",
+    ckelvin_obs: "Sinyal muka laut merambat lebih cepat dari teori; angka data kemungkinan batas atas.",
+    tau: "Angin musim timur sedikit lebih kencang dari asumsi.",
+    M: "Mengikuti tegangan angin, jadi hampir tepat.",
+    speed: "Arahnya benar, tetapi Sumatra mulai jauh lebih lambat dari dugaan.",
+    dir: "Sesuai: awal musim makin lambat ke arah barat.",
+    end_dir: "Akhir musim ikut bergeser ke barat, bukan ke timur seperti dugaan.",
+    spread: "Selisih timur\u2013barat lebih dari dua kali dugaan.",
+    lag: "Laut butuh waktu lebih lama, terutama di Jawa; NTT dekat teori.",
+    mld: "Lapisan campuran tidak menebal, karena upwelling mengangkat termoklin.",
+    sst: "Pendinginan lebih kuat dari dugaan.",
+    iod_end: "Sesuai: tahun IOD positif berakhir sekitar sebulan lebih lambat."
+  },
+  quiz: [
+    {q: "Termoklin jauh lebih dangkal, misalnya H\u2081 = 30 m. Upwelling lebih cepat atau lebih lambat terasa?", a: "Lebih cepat. c\u2081 dan R mengecil, sehingga transpor Ekman yang sama terkumpul di pita yang lebih sempit. Kecepatan naik w = M/R membesar dan T\u2080 memendek."},
+    {q: "Lokasi digeser ke dekat ekuator (\u03c6 = 2\u00b0 LS). Apa yang terjadi pada M, R, dan T\u2080?", a: "M dan R sama-sama membesar karena f mengecil, dan keduanya saling menghapus: w = \u03c4/(\u03c1\u2080c\u2081) tidak bergantung pada f, jadi T\u2080 tidak berubah. Yang berubah adalah lebar pitanya, dan lapisan campuran jadi lebih dalam."},
+    {q: "Angin tenggara melemah menjadi 3 m/s. Berapa kali lebih lama jedanya?", a: "Tegangan angin sebanding U\u00b2, jadi M turun sekitar 5 kali dibanding 6,5 m/s, dan T\u2080 naik sekitar 5 kali. Geser slider U untuk memeriksa angkanya."},
+    {q: "Angin berbalik arah (bertiup ke timur). Apa yang terjadi?", a: "Transpor Ekman berbalik ke arah pantai, air menumpuk di pantai, dan termoklin tertekan: downwelling, bukan upwelling. Kalkulator ini hanya menghitung besarnya, jadi arahnya harus dinalar."}
+  ],
+  gloss: [
+    ["upwelling", "Upwelling", "Naiknya air dari lapisan bawah, yang dingin dan kaya nutrien, ke permukaan. Di pantai selatan Jawa terjadi saat angin tenggara bertiup sejajar pantai."],
+    ["transpor ekman", "Transpor Ekman", "Total aliran air lapisan permukaan yang didorong angin. Karena rotasi Bumi, di belahan bumi selatan arahnya 90\u00b0 ke kiri arah angin."],
+    ["termoklin", "Termoklin", "Lapisan tempat suhu turun cepat terhadap kedalaman; batas antara air hangat di atas dan air dingin di bawah. Makin dangkal termoklin, makin mudah air dingin naik."],
+    ["gelombang kelvin", "Gelombang Kelvin", "Gelombang panjang yang merambat menyusuri pantai atau ekuator. Di belahan bumi selatan pantai berada di sebelah kirinya, jadi di selatan Jawa ia merambat ke timur. Gelombang ini menaikkan atau menekan termoklin."],
+    ["radius deformasi", "Radius deformasi (R)", "Lebar pita pantai tempat efek upwelling dan gelombang Kelvin terasa. Dihitung dari R = c\u2081/|f|."],
+    ["sst", "SST", "Sea surface temperature, suhu permukaan laut. Diukur satelit setiap hari."],
+    ["sla", "SLA", "Sea level anomaly, tinggi muka laut dibanding rata-ratanya, diukur satelit altimetri. Muka laut turun biasanya berarti termoklin terangkat."],
+    ["klorofil", "Klorofil-a", "Pigmen fitoplankton. Naik saat upwelling membawa nutrien ke permukaan, jadi penanda kesuburan perairan."],
+    ["mld", "MLD (lapisan campuran)", "Mixed layer depth: lapisan atas yang suhunya hampir seragam karena diaduk angin dan gelombang."],
+    ["iod", "IOD", "Indian Ocean Dipole: beda suhu permukaan antara Samudra Hindia bagian barat dan timur. Saat IOD positif, perairan dekat Indonesia lebih dingin dan angin tenggara lebih kuat."],
+    ["enso", "ENSO", "El Ni\u00f1o\u2013Southern Oscillation, variasi suhu Pasifik tropis. El Ni\u00f1o cenderung memperkuat upwelling di selatan Jawa."],
+    ["kotak pantai", "Kotak pantai", "Satu dari 25 area analisis selebar 1\u00b0 bujur, dari garis pantai sampai 100 km ke laut."],
+    ["klimatologi", "Klimatologi", "Rata-rata tiap hari atau bulan dalam setahun dari banyak tahun (di sini 2015\u20132024). Menggambarkan tahun yang \u201cbiasa\u201d."],
+    ["simpangan", "Simpangan atau anomali", "Selisih nilai dari rata-ratanya. Simpangan SST negatif berarti lebih dingin dari rata-rata."],
+    ["awal upwelling", "Awal upwelling", "Hari pertama sejak 1 April ketika SST kotak itu {abs:c.settings.thr_C:1} \u00b0C atau lebih di bawah rata-rata tahunannya selama minimal {c.settings.minrun_days:0} hari berturut-turut."],
+    ["tegangan angin", "Tegangan angin (\u03c4)", "Gaya dorong angin per luas permukaan laut, dalam N/m\u00b2. Sebanding dengan kuadrat kecepatan angin."],
+    ["hovmoller", "Diagram Hovm\u00f6ller", "Grafik dengan satu sumbu tempat dan satu sumbu waktu. Pola miring berarti sesuatu bergerak dari satu tempat ke tempat lain."],
+    ["c1", "c\u2081 (kecepatan Kelvin baroklinik)", "Kecepatan rambat naik-turunnya termoklin sebagai gelombang Kelvin mode pertama."],
+    ["coriolis", "Coriolis (f)", "Efek rotasi Bumi yang membelokkan arus. Nol di ekuator dan makin besar ke arah kutub."]
+  ],
   h8: `<p><b>Skenario tambahan dari dosen akan diumumkan pada H8.</b> Bagian ini akan diisi dengan pertanyaan skenario, jawaban dengan kerangka yang sama (data, hitungan, kesimpulan), dan grafik pendukung.</p>`,
   steps: [
     "Unduh data dengan <code>Download_Data_UAS_K10.ipynb</code> dan <code>Download_ERA5_*.ipynb</code>. ID produk, versi, domain, dan tanggal unduh tercatat di tabel Dataset.",
