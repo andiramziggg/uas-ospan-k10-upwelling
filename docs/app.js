@@ -481,7 +481,8 @@ async function initMethods() {
   document.getElementById("steps").innerHTML = NARR.steps.map(s => `<li>${tpl(s, {c})}</li>`).join("");
   document.getElementById("limits").innerHTML = NARR.limits.map(s => `<li>${tpl(s, {c})}</li>`).join("");
   document.getElementById("repo").innerHTML = NARR.repo;
-  document.getElementById("team").innerHTML = `<tr><th>Anggota</th><th>Tugas</th></tr>` + NARR.team.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  document.getElementById("teamnote").textContent = NARR.teamnote || "";
+  document.getElementById("team").innerHTML = `<tr><th>Anggota</th><th>NIM</th></tr>` + NARR.team.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
 }
 
 (async () => {

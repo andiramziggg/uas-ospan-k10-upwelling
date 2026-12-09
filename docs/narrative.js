@@ -63,5 +63,6 @@ window.NARR = {
     "Pengukuran lapangan yang diperlukan: mooring suhu dan arus di beberapa titik pantai (misalnya Pacitan, Cilacap, dan Sumba) untuk memastikan tanggal awal musim dan jeda angin ke SST."
   ],
   repo: "Kode dan data turunan ada di repositori GitHub kelompok. Jalankan <code>scripts/01_reduksi_data.py</code> (perlu data mentah) lalu <code>scripts/02_analisis.py</code> untuk membuat ulang semua file di <code>data/derived/</code>.",
-  team: [["Anggota 1", "Unduh data dan kendali mutu"], ["Anggota 2", "Analisis awal musim dan angin"], ["Anggota 3", "Gelombang Kelvin, c₁, dan lapisan campuran"], ["Anggota 4", "Dashboard dan ringkasan teknis"]]
+  teamnote: "Semua anggota mengerjakan seluruh tahap bersama: unduh dan pengolahan data, analisis, dashboard, dan ringkasan teknis.",
+  team: [["Andi Ramzi Ghaisan", "12923078"], ["Adrevi Chepa Muhammad", "12923085"], ["Al May Rafi Izdhihar", "12923089"], ["Andi Muyassar Alfarizi Hatta", "12923103"], ["Jabat Hardipa Berutu", "12923110"]]
 };
