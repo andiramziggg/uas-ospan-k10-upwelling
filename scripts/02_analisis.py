@@ -291,7 +291,9 @@ if uvf:
     sp = np.hypot(ub, vb)
     tau_d = pd.DataFrame(RHOA * CD * sp * (ub * tx + vb * ty), index=pd.to_datetime(uv.time.values), columns=COLS)
     tau_al_daily = clim_doy(tau_d)
-    wind_source = "ERA5 6-jaman, rata-rata harian, rumus bulk"
+    step_h = uv.attrs.get("input_step_hours", None)
+    step_txt = "per jam" if step_h is not None and float(step_h) <= 1.01 else "6-jaman"
+    wind_source = f"ERA5 {step_txt}, rata-rata harian, rumus bulk"
 wind_on = np.full(NB, np.nan)
 for k, c in enumerate(COLS):
     s = tau_al_daily[c].values
@@ -306,6 +308,9 @@ calc["wind"] = {"source": wind_source, "onset_doy": wind_on, "onset_prop": prop(
                 "U_equiv_peak_ms": np.sqrt(np.nanmax(tau_al_daily.values, axis=0) / (RHOA * CD)),
                 "qnet_clim_Wm2": qnet_c.values, "onset_definition": "tegangan angin sejajar pantai >= 50% puncak musiman, 10 hari berturut-turut"}
 calc["wind"]["onset_spread_days"] = float(np.nanmax(wind_on) - np.nanmin(wind_on))
+_lag = sst_on_clim[:, 0] - wind_on
+calc["wind"]["lag_by_region"] = {n: float(np.nanmedian(_lag[[COLS.index(b) for b in r["boxes"]]]))
+                                 for n, r in calc["regions"].items()}
 
 # ---------------------------------------------------------------- 4. profil GLORYS: N2, c1, R, D20
 print("4. Profil GLORYS: N2, c1, R")
@@ -366,6 +371,11 @@ calc["kelvin_theory"] = {"c1_ms": c1, "H_m": Hk, "R_km": c1 / abs(f8) / 1e3,
                          "transit_days": COAST_KM / (float(np.nanmean(c1[near8])) * 86.4),
                          "D20_clim_m": D20, "N_upper_s": Nup}
 prof_out["D20"] = D20
+# kedalaman isoterm 20 C per wilayah: April (awal angin tenggara) vs Juni dan Agustus
+calc["kelvin_theory"]["D20_region_m"] = {n: {"apr": float(np.nanmedian(D20[3, [COLS.index(b) for b in r["boxes"]]])),
+                                            "jun": float(np.nanmedian(D20[5, [COLS.index(b) for b in r["boxes"]]])),
+                                            "aug": float(np.nanmedian(D20[7, [COLS.index(b) for b in r["boxes"]]]))}
+                                         for n, r in calc["regions"].items()}
 
 # ---------------------------------------------------------------- 5. SLA: sinyal Kelvin teramati
 print("5. SLA: rambat sinyal Kelvin")
