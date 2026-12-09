@@ -7,6 +7,14 @@ window.NARR = {
 <p><b>Musim juga berakhir dari timur ke barat.</b> Air kembali hangat sekitar {doy:c.regions.NTT.end_doy} di NTT dan sekitar {doy:c.regions.Sumatra.end_doy} di Sumatra.</p>
 <p><b>Tiap tahun bisa berbeda jauh.</b> Pada tahun [[IOD]] positif musimnya rata-rata {c.interannual.composite_iod.duration_mean_days.positif:0} hari, pada tahun IOD negatif hanya {c.interannual.composite_iod.duration_mean_days.negatif:0} hari.</p>
 <p><b>Saran untuk peta prakiraan KKP:</b> pakai tanggal mulai dan akhir per wilayah seperti kalender di bawah, bukan satu tanggal untuk seluruh pantai selatan. Mulai April, pantau angin tenggara di wilayah sendiri, SST yang mulai turun, dan prakiraan IOD; kalender bisa menghitung pergeseran musim dari nilai IOD.</p>`,
+  lead: "Musim [[upwelling]] tidak dimulai serentak, sehingga satu tanggal untuk seluruh pantai selatan tidak tepat. Empat temuan utama dari data 2015–2024:",
+  finds: [
+    {k: "spread", t: "Mulai dari timur, merambat ke barat", s: "Air dingin muncul paling awal di NTT ({doy:c.regions.NTT.onset_doy}) dan baru sampai di Sumatra {doy:c.regions.Sumatra.onset_doy}. Selisihnya {c.onset.sst_spread_days:0} hari, atau bergeser sekitar {c.onset.sst_prop.speed_km_day:0} km per hari."},
+    {k: "lag", t: "Laut butuh waktu untuk dingin", s: "[[SST]] baru turun sekitar {c.wind.lag_median_days:0} hari setelah angin tenggara bertiup kencang, padahal teori sederhana menduga {c.b1.predictions.lag_wind_to_sst_days:0} hari. Di Jawa jedanya paling panjang, kemungkinan karena [[termoklin]] masih ditekan [[gelombang Kelvin]]."},
+    {k: "end", t: "Berakhir juga dari timur", s: "Air kembali hangat sekitar {doy:c.regions.NTT.end_doy} di NTT dan baru {doy:c.regions.Sumatra.end_doy} di Sumatra, mengikuti melemahnya angin tenggara."},
+    {k: "iod", t: "Tahun IOD positif jauh lebih panjang", s: "Musim rata-rata {c.interannual.composite_iod.duration_mean_days.positif:0} hari pada tahun [[IOD]] positif, dan hanya {c.interannual.composite_iod.duration_mean_days.negatif:0} hari pada tahun IOD negatif (korelasi DMI dengan lama musim r = {c.interannual.r_dmi_duration:2})."}
+  ],
+  kkp: "<b>Saran untuk peta prakiraan daerah penangkapan:</b> pakai tanggal mulai dan akhir per wilayah, bukan satu tanggal untuk seluruh pantai selatan. Mulai April, pantau tiga hal: angin tenggara di wilayah sendiri, SST yang mulai turun, dan prakiraan IOD. Kalender di bawah bisa menghitung pergeseran musim dari nilai IOD.",
   kpi: [
     {v: "{c.onset.sst_spread_days:0} hari", l: "selisih awal musim antara ujung timur dan ujung barat"},
     {v: "{c.onset.sst_prop.speed_km_day:0} km/hari", l: "laju rambat awal upwelling, {c.onset.sst_prop.direction}"},

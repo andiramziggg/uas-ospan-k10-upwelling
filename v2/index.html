@@ -63,17 +63,23 @@
     </div>
   </div>
 
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
   <div class="sheet">
     <div class="wrap">
-      <div class="answer">
-        <article class="prose" id="sum-text"></article>
-        <aside class="facts" id="sum-facts"></aside>
-      </div>
+      <header class="answer-head">
+        <h2>Jawaban singkat untuk KKP</h2>
+        <p class="lead" id="sum-lead"></p>
+      </header>
+      <div class="finds" id="finds"></div>
+      <aside class="callout" id="kkp"></aside>
 
-      <section class="block" aria-labelledby="cal-h">
-        <div class="block-head">
-          <h2 id="cal-h">Kalender musim per wilayah</h2>
-          <div class="seg" role="group" aria-label="Tampilan kalender" id="cal-mode">
+      <section class="instrument" aria-labelledby="cal-h">
+        <div class="inst-head">
+          <div>
+            <h2 id="cal-h">Kalender musim per wilayah</h2>
+            <p>Kapan upwelling mulai dan berakhir di tiap wilayah, dan bagaimana ia bergeser dari tahun ke tahun.</p>
+          </div>
+          <div class="seg seg-d" role="group" aria-label="Tampilan kalender" id="cal-mode">
             <button type="button" data-mode="clim" class="on" aria-pressed="true">Rata-rata 2015–2024</button>
             <button type="button" data-mode="year" aria-pressed="false">Per tahun</button>
             <button type="button" data-mode="iod" aria-pressed="false">Prakiraan dari IOD</button>

@@ -67,15 +67,53 @@ async function initHero() {
   snow(document.querySelector("#ringkasan .snow"));
 }
 
-/* ---------- jawaban dan fakta ---------- */
+/* ---------- jawaban singkat: empat kartu temuan dengan grafik mini ---------- */
+function miniStrip(bx, key, label, c, rkey) {
+  // 25 kotak dari barat (kiri) ke timur (kanan), warna = tanggal; gelap = lebih awal
+  const v = bx.map(b => b[key]).filter(x => x != null), lo = Math.min(...v), hi = Math.max(...v);
+  const W = 240, bw = W / bx.length, first = bx.reduce((a, b) => b[key] < a[key] ? b : a), last = bx.reduce((a, b) => b[key] > a[key] ? b : a);
+  const col = d => rgb(cmap("ramp", (d - lo) / (hi - lo)));
+  const cells = bx.map((b, k) => `<rect class="cell" data-o="${b[key]}" x="${k * bw + .6}" y="14" width="${bw - 1.2}" height="34" rx="2" fill="${col(b[key])}"><title>${b.region} ${fmt(b.lon_min, 0)}° BT: ${doyStr(b[key])}</title></rect>`).join("");
+  return `<svg viewBox="0 0 ${W} 92" role="img" aria-label="${label}">
+    <text class="mx" x="0" y="9">barat</text><text class="mx" x="${W / 2}" y="9" text-anchor="middle">gelap = lebih awal</text><text class="mx" x="${W}" y="9" text-anchor="end">timur</text>
+    ${cells}
+    <path class="arr" d="M${W - 18},60 H18 M26,55 L18,60 L26,65"/>
+    <text class="mv" x="0" y="84">Sumatra ${doyStr(c.regions.Sumatra[rkey])}</text><text class="mv" x="${W}" y="84" text-anchor="end">NTT ${doyStr(c.regions.NTT[rkey])}</text>
+  </svg>`;
+}
+function miniLag(c) {
+  const R = Object.entries(c.wind.lag_by_region || {}), T0 = c.b1.predictions.lag_wind_to_sst_days, mx = Math.max(...R.map(r => r[1]), T0) * 1.1;
+  const L = 74, W = 240, rh = 13, x = v => L + v / mx * (W - L - 26);
+  const short = n => n.replace("Jawa Timur-Bali", "Jatim–Bali");
+  return `<svg viewBox="0 0 ${W} ${R.length * rh + 24}" role="img" aria-label="Jeda angin ke SST per wilayah">
+    ${R.map(([n, v], i) => `<text class="ml" x="${L - 6}" y="${i * rh + 10}" text-anchor="end">${short(n)}</text><rect class="lb" x="${L}" y="${i * rh + 2}" width="${x(v) - L}" height="9" rx="2"><title>${n}: ${fmt(v, 0)} hari</title></rect><text class="mv" x="${x(v) + 4}" y="${i * rh + 10}">${fmt(v, 0)}</text>`).join("")}
+    <line class="t0" x1="${x(T0)}" x2="${x(T0)}" y1="-2" y2="${R.length * rh + 2}"/><text class="mx" x="${x(T0)}" y="${R.length * rh + 16}" text-anchor="middle">teori ${fmt(T0, 0)} hari</text>
+  </svg>`;
+}
+function miniIod(c) {
+  const d = c.interannual.composite_iod.duration_mean_days, ks = ["negatif", "netral", "positif"], mx = Math.max(...ks.map(k => d[k])) * 1.12;
+  const W = 240, H = 92, bw = 52, gap = (W - 3 * bw) / 4, y = v => 72 - v / mx * 62;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lama musim menurut fase IOD">
+    ${ks.map((k, i) => { const x0 = gap + i * (bw + gap); return `<rect class="ib ${k}" x="${x0}" y="${y(d[k])}" width="${bw}" height="${72 - y(d[k])}" rx="3"><title>IOD ${k}: ${fmt(d[k], 0)} hari</title></rect><text class="mv" x="${x0 + bw / 2}" y="${y(d[k]) - 5}" text-anchor="middle">${fmt(d[k], 0)} hari</text><text class="ml" x="${x0 + bw / 2}" y="88" text-anchor="middle">IOD ${k === "netral" ? "netral" : k === "positif" ? "+" : "−"}</text>`; }).join("")}
+    <line class="base" x1="0" x2="${W}" y1="72" y2="72"/>
+  </svg>`;
+}
 async function initSummary() {
   const c = await load("calc.json");
-  if (!c) { document.getElementById("sum-text").innerHTML = "<p>File data/derived/calc.json tidak terbaca. Buka dashboard lewat link GitHub Pages, atau jalankan server lokal di folder repo.</p>"; return; }
-  const ctx = {c};
-  document.getElementById("sum-text").innerHTML = T(NARR.summary, ctx);
-  const unit = v => { const m = v.match(/^([−\-+]?[\d.,]+)\s*(.*)$/); return m ? `${m[1]}<small>${m[2]}</small>` : v; };
-  document.getElementById("sum-facts").innerHTML = NARR.kpi.map(k => `<div class="fact"><div class="v">${unit(tpl(k.v, ctx))}</div><div class="l">${T(k.l, ctx)}</div></div>`).join("") +
-    `<div class="src">Dihitung dari SST ESA CCI, angin ERA5, dan profil GLORYS12, rata-rata 2015–2024.</div>`;
+  if (!c) { document.getElementById("sum-lead").textContent = "File data/derived/calc.json tidak terbaca. Buka dashboard lewat link GitHub Pages, atau jalankan server lokal di folder repo."; return; }
+  const ctx = {c}, bx = (await load("boxes.json")).boxes;
+  document.getElementById("sum-lead").innerHTML = T(NARR.lead, ctx);
+  const viz = {spread: () => miniStrip(bx, "onset_sst", "Tanggal mulai upwelling tiap kotak dari barat ke timur", c, "onset_doy"), lag: () => miniLag(c),
+               end: () => miniStrip(bx, "end_sst", "Tanggal berakhir upwelling tiap kotak dari barat ke timur", c, "end_doy"), iod: () => miniIod(c)};
+  document.getElementById("finds").innerHTML = NARR.finds.map(f => `<article class="find find-${f.k}"><div class="mini">${viz[f.k]()}</div><h3>${f.t}</h3><p>${T(f.s, ctx)}</p></article>`).join("");
+  document.getElementById("kkp").innerHTML = `<p>${T(NARR.kkp, ctx)}</p>`;
+  // strip "mulai": kotak menyala berurutan sesuai tanggal mulai, sekali saat terlihat dan setiap kali kartu disentuh
+  const card = document.querySelector(".find-spread");
+  const play = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cells = [...card.querySelectorAll(".cell")], ord = cells.map(e => +e.dataset.o), lo = Math.min(...ord), hi = Math.max(...ord);
+    cells.forEach(e => { e.classList.remove("lit"); void e.getBBox(); e.style.animationDelay = `${(+e.dataset.o - lo) / (hi - lo) * 1.6}s`; e.classList.add("lit"); }); };
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { play(); o.disconnect(); } }), {threshold: .6}).observe(card);
+  card.addEventListener("mouseenter", play);
   await initCalendar();
 }
 

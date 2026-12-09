@@ -82,6 +82,7 @@ const CMAPS = {
   sst: ["#2c3e8f", "#2f7fbf", "#4fb3c8", "#a8d8b9", "#f3e79b", "#f6a35c", "#d9534f", "#8e1f3a"],
   div: ["#1d5e86", "#3f97c4", "#9fd3e6", "#eef4f2", "#f2b7a6", "#df6f5a", "#9c2b2b"],
   chl: ["#22304f", "#25507a", "#2b7f93", "#3aa37f", "#86c05d", "#dbe25a"],
+  ramp: ["#0D3D5E", "#1D5E86", "#3B8FB8", "#6CC0DC", "#B4E3F0"],
   onset: ["#7a1f3d", "#b23a48", "#e07a5f", "#f2cc8f", "#81b29a", "#3d8a9a", "#1f4e79", "#18324a"]
 };
 function hex2rgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
