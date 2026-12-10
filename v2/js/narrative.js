@@ -236,5 +236,5 @@ window.NARR = {
   ],
   repo: "Kode dan data turunan ada di repositori GitHub kelompok. Jalankan <code>scripts/01_reduksi_data.py</code> (perlu data mentah) lalu <code>scripts/02_analisis.py</code> untuk membuat ulang semua file di <code>data/derived/</code>.",
   teamnote: "Semua anggota mengerjakan seluruh tahap bersama: unduh dan pengolahan data, analisis, dashboard, dan ringkasan teknis.",
-  team: [["Andi Ramzi Ghaisan", "12923078"], ["Adrevi Chepa Muhammad", "12923085", "img/tim/12923085.jpg"], ["Al May Rafi Izdhihar", "12923089"], ["Andi Muyassar Alfarizi Hatta", "12923103"], ["Jabat Hardipa Berutu", "12923110"]]
+  team: [["Andi Ramzi Ghaisan", "12923078", "img/tim/12923078.jpg"], ["Adrevi Chepa Muhammad", "12923085", "img/tim/12923085.jpg"], ["Al May Rafi Izdhihar", "12923089", "img/tim/12923089.jpg"], ["Andi Muyassar Alfarizi Hatta", "12923103", "img/tim/12923103.jpg"], ["Jabat Hardipa Berutu", "12923110", "img/tim/12923110.jpg"]]
 };

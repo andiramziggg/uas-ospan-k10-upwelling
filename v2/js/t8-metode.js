@@ -23,8 +23,8 @@ async function initMethods() {
   document.getElementById("teamnote").textContent = NARR.teamnote || "";
   const initials = n => { const w = n.split(" "); return w[0][0] + w[w.length - 1][0]; };
   document.getElementById("team").innerHTML = NARR.team.map(([nama, nim, foto]) =>
-    `<li><span class="ava">${foto ? `<img src="${foto}" alt="Foto ${nama}" width="64" height="64" loading="lazy">` : `<span aria-hidden="true">${initials(nama)}</span>`}</span>` +
-    `<span><b>${nama}</b><small>${nim}</small></span></li>`).join("");
+    `<li tabindex="0"><span class="ava">${foto ? `<img src="${foto}" alt="Foto ${nama}" width="128" height="128" loading="lazy">` : `<span aria-hidden="true">${initials(nama)}</span>`}</span>` +
+    `<b>${nama}</b><small>${nim}</small></li>`).join("");
   // revisi metode dan daftar pustaka
   const RV = NARR.revisi;
   document.getElementById("rev-lead").innerHTML = T(RV.lead, {c});
