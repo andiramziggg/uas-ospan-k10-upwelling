@@ -1,4 +1,4 @@
-/* t6-kalkulator.js: tab 6. "Bagaimana jika": rumus sederhana proposal dengan penampang pantai yang bergerak. */
+/* t6-kalkulator.js: tab 6. Analisis sensitivitas parameter: rumus sederhana prediksi awal dengan penampang pantai yang bergerak. */
 const CIN = [
   {k: "U", lab: "Angin sejajar pantai U (m/s)", min: 2, max: 12, step: .5},
   {k: "lat", lab: "Lintang φ (° LS)", min: 1, max: 12, step: .5},

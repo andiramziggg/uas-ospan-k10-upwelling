@@ -1,4 +1,4 @@
-/* t2-peta.js: tab 2. Peta interaktif bulan demi bulan (SST, simpangan SST, klorofil, muka laut) dengan angin dan kotak pantai. */
+/* t2-peta.js: tab 2. Analisis spasial: peta bulan demi bulan (SST, simpangan SST, klorofil, muka laut) dengan angin dan kotak pantai. */
 let MAP, GRID_LAYER, WIND_LAYER, BOX_LAYER, MPLAY = null, CUR = null, MLAYER = "sst";
 const LAYERS = {
   sst: {file: "map_sst.json", cmap: "sst", range: [24, 31], label: "SST", unit: "°C", d: 1},

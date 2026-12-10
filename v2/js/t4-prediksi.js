@@ -1,4 +1,4 @@
-/* t4-prediksi.js: tab 4. Prediksi proposal H3 dibanding hasil data. Cocok = selisih paling besar 15%. */
+/* t4-prediksi.js: tab 4. Uji prediksi awal: prediksi yang dikunci sebelum analisis dibanding hasil data. Cocok = selisih paling besar 15%. */
 function predStatus(r) {
   if (typeof r.pred !== "number" || typeof r.obs !== "number") { const w = v => String(v).split(/[ ,(]+/).slice(0, 2).join(" "); return w(r.pred) === w(r.obs) ? "cocok" : "meleset"; }
   return (r.pred ? Math.abs(r.obs - r.pred) / Math.abs(r.pred) : 0) <= .15 ? "cocok" : "meleset";
@@ -13,7 +13,7 @@ async function initPred() {
   const pct = r => typeof r.pred === "number" && typeof r.obs === "number" && r.pred ? 100 * (r.obs - r.pred) / Math.abs(r.pred) : null;
   const top = c.compare.filter((r, i) => st[i] === "meleset" && pct(r) != null).sort((a, b) => Math.abs(pct(b)) - Math.abs(pct(a))).slice(0, 3)
     .map(r => `${r.label.split(" (")[0].replace(/ sepanjang pantai| teramati/g, "").replace(/^./, ch => ch.toLowerCase())} (${pct(r) > 0 ? "+" : ""}${fmt(pct(r), 0)}%)`);
-  document.getElementById("score-txt").innerHTML = `Dari ${n} besaran yang ditebak di proposal H3 sebelum data diolah, <b>${nOk} cocok</b> dengan data (selisih paling besar 15%). Yang paling meleset: ${top.slice(0, -1).join(", ")}, dan ${top.at(-1)}. Bagian yang meleset justru menunjukkan proses yang tidak ada di rumus sederhana.`;
+  document.getElementById("score-txt").innerHTML = `Dari ${n} besaran dalam prediksi awal, yang dikunci sebelum data diolah, <b>${nOk} cocok</b> dengan data (selisih paling besar 15%). Yang paling meleset: ${top.slice(0, -1).join(", ")}, dan ${top.at(-1)}. Bagian yang meleset justru menunjukkan proses yang tidak ada di rumus sederhana.`;
   const flt = document.getElementById("pred-filter");
   flt.innerHTML = [["semua", `Semua (${n})`], ["cocok", `Cocok (${nOk})`], ["meleset", `Meleset (${n - nOk})`]].map(([k, l], i) => `<button type="button" data-f="${k}" class="${i ? "" : "on"}">${l}</button>`).join("");
   flt.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { flt.querySelectorAll("button").forEach(q => q.classList.toggle("on", q === b));

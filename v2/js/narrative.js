@@ -22,14 +22,14 @@ window.NARR = {
     {v: "{c.kelvin_theory.c1_8S_ms:1} m/s", l: "kecepatan gelombang Kelvin baroklinik di 8° LS (≈ {c.kelvin_theory.c1_8S_km_day:0} km/hari)"}
   ],
   pred: {
-    c1: "Model 2 lapis di proposal hanya memakai satu loncatan densitas di 100 m. Profil N² GLORYS memperhitungkan seluruh stratifikasi sampai dasar (sekitar {c.kelvin_theory.c1_8S_min:1}–{c.kelvin_theory.c1_8S_max:1} m/s antar kotak), sehingga c₁ lebih besar.",
+    c1: "Model 2 lapis di prediksi awal hanya memakai satu loncatan densitas di 100 m. Profil N² GLORYS memperhitungkan seluruh stratifikasi sampai dasar (sekitar {c.kelvin_theory.c1_8S_min:1}–{c.kelvin_theory.c1_8S_max:1} m/s antar kotak), sehingga c₁ lebih besar.",
     R: "Mengikuti c₁ karena R = c₁/|f|.",
     ckelvin_obs: "Sinyal SLA memang merambat ke timur dari ekuator ke pantai Sumatra lalu ke NTT, tetapi lebih cepat dari c₁ mode-1. Korelasi tertunda juga menangkap bagian sinyal yang dipaksa angin di banyak tempat hampir bersamaan, sehingga laju ini kemungkinan batas atas.",
     tau: "Angin musim timur ERA5 sedikit lebih kencang dari asumsi U = 6,5 m/s (setara U ≈ {c.wind.U_equiv_peak_ms.10:1} m/s di Jawa Tengah).",
     M: "Mengikuti τ dan lintang tiap kotak.",
     speed: "Arah sesuai H1 tetapi lajunya lebih lambat dari dugaan, karena awal musim di Sumatra jauh lebih lambat dari yang dihipotesiskan (14 Juli).",
     dir: "Sesuai hipotesis H1: awal musim makin lambat ke arah barat. Ini sejalan dengan angin tenggara yang juga datang lebih dulu di timur ({c.wind.onset_prop.speed_km_day:0} km/hari ke barat).",
-    end_dir: "Hipotesis H3 tidak didukung: akhir musim tidak serentak dan tidak bergerak ke timur seperti gelombang Kelvin, melainkan ikut bergeser ke barat. Akhir musim lebih mengikuti melemahnya angin daripada datangnya gelombang Kelvin.",
+    end_dir: "Hipotesis 3 tidak didukung: akhir musim tidak serentak dan tidak bergerak ke timur seperti gelombang Kelvin, melainkan ikut bergeser ke barat. Akhir musim lebih mengikuti melemahnya angin daripada datangnya gelombang Kelvin.",
     spread: "Lebih dari dua kali dugaan, terutama karena kotak Sumatra baru mendingin pada Agustus–September.",
     lag: "Tetap jauh lebih lama dari T₀ teori, walaupun awal angin sudah dihitung dari angin ERA5 per jam yang dirata-ratakan harian. Jedanya berbeda per wilayah: NTT sekitar {c.wind.lag_by_region.NTT:0} hari, dekat T₀, sedangkan Jawa Barat {c.wind.lag_by_region.Jawa Barat:0} hari dan Jawa Tengah {c.wind.lag_by_region.Jawa Tengah:0} hari. Profil GLORYS menunjukkan penyebabnya. Di Jawa Tengah, isoterm 20 °C justru mendalam dari April ({c.kelvin_theory.D20_region_m.Jawa Tengah.apr:0} m) ke Juni ({c.kelvin_theory.D20_region_m.Jawa Tengah.jun:0} m) walaupun angin tenggara sudah bertiup, dan baru terangkat pada Agustus ({c.kelvin_theory.D20_region_m.Jawa Tengah.aug:0} m). Di NTT, isoterm itu sudah naik dari April ({c.kelvin_theory.D20_region_m.NTT.apr:0} m) ke Juni ({c.kelvin_theory.D20_region_m.NTT.jun:0} m). Pendalaman termoklin Mei–Juni di Jawa sejalan dengan gelombang Kelvin downwelling dari Samudra Hindia (Sprintall dkk., 2000), sehingga angin lokal perlu lebih lama untuk mengangkat air dingin sampai melewati ambang 0,5 °C.",
     mld: "Teori Pollard dkk. (1973) memberi {c.mld.prt_median_m:0} m, tetapi GLORYS hampir tidak mendalam selama musim timur (perubahan median {c.mld.deepening_median_m:1} m). Pengangkatan termoklin oleh upwelling melawan pendalaman oleh angin. Ini contoh tempat teori sederhana gagal (B4d).",
@@ -49,7 +49,7 @@ window.NARR = {
   claimnote: "Titik biru: tanggal awal pendinginan per kotak, beserta garis regresinya. Segitiga abu-abu: tanggal awal angin tenggara. Garis putus-putus merah: kalau awal musim dibawa gelombang Kelvin yang masuk dari barat (Sumatra) dengan c₁ = {c.kelvin_theory.c1_8S_ms:1} m/s, titik-titik akan mengikuti garis itu.",
   hovnote: "Warna menunjukkan simpangan dari rata-rata tahunan kotak tersebut. Titik hitam: awal pendinginan (ambang {c.settings.thr_C:1} °C, minimal {c.settings.minrun_days:0} hari berturut-turut). Lingkaran: akhir musim. Segitiga: awal angin tenggara.",
   knote: "SLA dikurangi klimatologi harian dan rata-rata bergerak 121 hari, lalu dihaluskan 5 hari. Sumbu tegak adalah jarak di sepanjang jalur dari 80° BT di ekuator ke pantai Sumatra lalu ke timur. Gelombang Kelvin tampak sebagai pita miring. Laju teramati: {c.kelvin_obs.speed_km_day:0} km/hari.",
-  predlead: "Sebelum mengolah data, kami menebak angka-angka ini dengan rumus sederhana (proposal H3, <code>data/derived/b1_predictions.json</code>). Di sini tebakan itu dibandingkan dengan hasil data dari <code>scripts/02_analisis.py</code>.",
+  predlead: "Sebelum mengolah data, kami menebak angka-angka ini dengan rumus sederhana. Prediksi awal ini dikunci 5 Desember 2026 di <code>data/derived/b1_predictions.json</code>. Di sini tebakan itu dibandingkan dengan hasil data dari <code>scripts/02_analisis.py</code>.",
 
   /* ---- lapisan pemahaman untuk pembaca mahasiswa oseanografi tingkat awal ---- */
   mech: [
@@ -59,26 +59,26 @@ window.NARR = {
     "Prosesnya butuh waktu: SST baru turun sekitar {c.wind.lag_median_days:0} hari setelah angin bertiup. [[Gelombang Kelvin]] dari Samudra Hindia bisa menekan termoklin dan menunda upwelling."
   ],
   guide: [
-    ["peta", "Peta interaktif", "Lihat SST, klorofil, muka laut, dan angin bulan demi bulan."],
-    ["deret", "Deret waktu", "Ikuti kapan tiap kotak pantai mendingin, dan jejak gelombang Kelvin."],
-    ["prediksi", "Prediksi vs hasil", "Bandingkan tebakan proposal dengan hasil data, dan kenapa meleset."],
-    ["klaim", "Uji klaim", "Putusan untuk klaim \u201cupwelling serentak begitu angin datang\u201d."],
-    ["kalkulator", "Bagaimana jika", "Ubah angin, lintang, atau termoklin dan lihat akibatnya."],
-    ["skenario", "Skenario H8", "Jawaban untuk skenario tambahan dari dosen."],
-    ["metode", "Metode dan data", "Sumber data, langkah pengolahan, keterbatasan, dan kamus istilah."]
+    ["peta", "Analisis spasial", "Lihat SST, klorofil, muka laut, dan angin bulan demi bulan."],
+    ["deret", "Analisis temporal", "Ikuti kapan tiap kotak pantai mendingin, dan jejak gelombang Kelvin."],
+    ["prediksi", "Uji prediksi awal", "Bandingkan prediksi awal dengan hasil data, dan kenapa meleset."],
+    ["klaim", "Uji klaim keserentakan", "Putusan untuk klaim \u201cupwelling serentak begitu angin datang\u201d."],
+    ["kalkulator", "Analisis sensitivitas parameter", "Ubah angin, lintang, atau termoklin dan lihat akibatnya."],
+    ["skenario", "Skenario kesuburan", "Kapan perairan paling subur, berapa lama, dan pengaruh IOD."],
+    ["metode", "Data dan metodologi", "Sumber data, langkah pengolahan, keterbatasan, dan kamus istilah."]
   ],
   gist: {
     peta: "Mulai pertengahan tahun, pita biru (air dingin) dan hijau (klorofil tinggi) muncul di sepanjang pantai selatan, lebih dulu di Nusa Tenggara. Pada saat yang sama panah angin mengarah ke barat, sejajar pantai.",
     deret: "Di diagram pertama, titik hitam (awal upwelling) membentuk garis miring: makin ke barat, makin lambat. Di diagram terakhir, pita miring menunjukkan gelombang Kelvin yang merambat ke timur sekitar {c.kelvin_obs.speed_km_day:0} km/hari.",
     klaim: "Klaim ini kami uji dengan tiga pertanyaan: apakah serentak, apakah langsung, dan apakah sama setiap tahun.",
-    kalkulator: "Kalkulator ini memakai rumus sederhana dari proposal. Nilai awalnya diambil dari data lokasi kami. Geser satu masukan, lalu tebak arah perubahannya sebelum melihat angka."
+    kalkulator: "Kalkulator ini memakai rumus sederhana yang sama dengan prediksi awal. Nilai awalnya diambil dari data lokasi kami. Geser satu masukan dan lihat ke mana keluarannya berubah."
   },
   howto: {
     hov: "<p>Sumbu datar adalah waktu dalam setahun, sumbu tegak adalah bujur (bawah = Sumatra, atas = NTT). Setiap baris adalah satu [[kotak pantai]].</p><p>Biru berarti lebih dingin dari rata-rata tahunan kotak itu. Kalau upwelling dimulai serentak, titik hitam akan berbaris tegak. Karena titiknya miring ke kanan bawah, awal musim makin lambat ke arah barat.</p>",
     series: "<p>Empat grafik ini berbagi sumbu waktu. Bagian yang diarsir adalah musim upwelling di kotak itu.</p><p>Saat upwelling: SST turun di bawah garis titik-titik (rata-rata), [[klorofil]] naik, [[SLA]] turun, dan lapisan campuran ([[MLD]]) menipis.</p>",
     kelvin: "<p>Sumbu tegak adalah jarak di sepanjang jalur dari ekuator Samudra Hindia ke pantai Sumatra lalu ke timur sepanjang Jawa. Pita merah = muka laut naik, biru = turun.</p><p>Pita yang miring ke kanan atas berarti sinyal bergerak menjauh dari ekuator menyusuri pantai: itulah [[gelombang Kelvin]]. Makin landai miringnya, makin lambat gelombangnya.</p>",
     claim: "<p>Kalau klaim benar, titik biru akan sejajar mendatar (tanggal sama di semua tempat) dan menempel pada segitiga (langsung setelah angin). Kenyataannya titik biru miring dan jauh di atas segitiga.</p>",
-    pred: "<p>Lingkaran kosong adalah prediksi proposal, titik penuh adalah hasil data. Makin jauh jaraknya, makin besar melesetnya. \u201cCocok\u201d berarti selisihnya paling besar 15%.</p>"
+    pred: "<p>Lingkaran kosong adalah prediksi awal, titik penuh adalah hasil data. Makin jauh jaraknya, makin besar melesetnya. \u201cCocok\u201d berarti selisihnya paling besar 15%.</p>"
   },
   layerdesc: {
     sst: "Suhu permukaan laut. Cari pita biru di dekat pantai selatan pada Juni\u2013Oktober: itulah air dingin hasil upwelling.",
@@ -130,13 +130,13 @@ window.NARR = {
   ],
   /* ---- v2: teks untuk tab 2-8 ---- */
   tabs: {
-    peta: {t: "Peta bulan demi bulan", g: "Mulai pertengahan tahun, pita air dingin dan klorofil tinggi muncul di sepanjang pantai selatan, lebih dulu di Nusa Tenggara. Pada saat yang sama panah angin mengarah ke barat, sejajar pantai."},
-    deret: {t: "Bagaimana air dingin bisa naik", g: "Gulir pelan-pelan: gambar di samping berubah mengikuti tiap langkah proses, dari angin sampai gelombang Kelvin."},
-    prediksi: {t: "Tebakan proposal dibanding data", g: ""},
-    klaim: {t: "Benarkah upwelling serentak?", g: "Klaim ini kami uji dengan tiga pertanyaan: apakah serentak, apakah langsung, dan apakah sama setiap tahun."},
-    kalkulator: {t: "Bagaimana jika kondisinya berubah?", g: "Geser masukan di kanan. Gambar penampang, panah, dan angka berubah mengikuti rumus sederhana dari proposal. Nilai awal diambil dari data lokasi kami."},
-    skenario: {t: "Kapan laut paling subur?", g: ""},
-    metode: {t: "Dari mana setiap angka berasal", g: "Semua angka di dashboard dihitung oleh skrip Python di repositori dan dibaca dari file JSON. Klik tiap tahap untuk melihat isinya."}
+    peta: {t: "Analisis spasial", g: "Mulai pertengahan tahun, pita air dingin dan klorofil tinggi muncul di sepanjang pantai selatan, lebih dulu di Nusa Tenggara. Pada saat yang sama panah angin mengarah ke barat, sejajar pantai."},
+    deret: {t: "Analisis temporal", g: "Bagaimana air dingin bisa naik, dan kapan itu terjadi di tiap kotak pantai. Gulir pelan-pelan: gambar di samping berubah mengikuti tiap langkah proses, dari angin sampai gelombang Kelvin."},
+    prediksi: {t: "Uji prediksi awal", g: ""},
+    klaim: {t: "Uji klaim keserentakan", g: "Klaim ini kami uji dengan tiga pertanyaan: apakah serentak, apakah langsung, dan apakah sama setiap tahun."},
+    kalkulator: {t: "Analisis sensitivitas parameter", g: "Geser masukan di kanan. Gambar penampang, panah, dan angka berubah mengikuti rumus sederhana yang sama dengan prediksi awal. Nilai awal diambil dari data lokasi kami."},
+    skenario: {t: "Skenario kesuburan", g: "Kapan perairan pantai selatan paling subur, berapa lama, dan seberapa besar pengaruh IOD? Skenario tambahan ini memakai klorofil-a, bukan SST dan angin."},
+    metode: {t: "Data dan metodologi", g: "Semua angka di dashboard dihitung oleh skrip Python di repositori dan dibaca dari file JSON. Klik tiap tahap untuk melihat isinya."}
   },
   story: [
     {t: "Angin tenggara mulai bertiup", s: "Mulai sekitar April, angin tenggara bertiup sejajar pantai ke arah barat. Angin ini datang lebih dulu di Nusa Tenggara."},
@@ -168,7 +168,7 @@ window.NARR = {
     ["Angin harian", "<code>scripts/00_era5_harian.py</code> merata-ratakan angin ERA5 per jam menjadi harian."],
     ["Reduksi", "<code>scripts/01_reduksi_data.py</code> meringkas data mentah menjadi deret harian per kotak pantai dan peta bulanan 0,25° di <code>data/interim/</code>."],
     ["Analisis", "<code>scripts/02_analisis.py</code> dan <code>scripts/03_h8_klorofil.py</code> menghitung semua angka (awal musim, c₁, R, jeda, IOD, H8) dan menulis <code>data/derived/*.json</code>."],
-    ["Dashboard", "Halaman ini hanya membaca file JSON tersebut. Prediksi H3 dan H8 dikunci di <code>b1_predictions.json</code> dan <code>h8_predictions.json</code> sebelum data dianalisis."]
+    ["Dashboard", "Halaman ini hanya membaca file JSON tersebut. Prediksi awal kajian utama dan skenario kesuburan dikunci di <code>b1_predictions.json</code> dan <code>h8_predictions.json</code> sebelum data dianalisis."]
   ],
   h8old: `<p><b>Skenario tambahan dari dosen akan diumumkan pada H8.</b> Bagian ini akan diisi dengan pertanyaan skenario, jawaban dengan kerangka yang sama (data, hitungan, kesimpulan), dan grafik pendukung.</p>`,
   steps: [

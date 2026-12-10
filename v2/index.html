@@ -18,14 +18,14 @@
     <span><b>Upwelling pantai selatan</b><small>Kelompok 10, Oseanografi Pantai ITB</small></span>
   </a>
   <nav class="tabs" aria-label="Bagian kajian">
-    <button data-p="ringkasan"><i>1</i>Ringkasan</button>
-    <button data-p="peta"><i>2</i>Peta</button>
-    <button data-p="deret"><i>3</i>Deret waktu</button>
-    <button data-p="prediksi"><i>4</i>Prediksi vs hasil</button>
-    <button data-p="klaim"><i>5</i>Uji klaim</button>
-    <button data-p="kalkulator"><i>6</i>Bagaimana jika</button>
-    <button data-p="skenario"><i>7</i>Skenario H8</button>
-    <button data-p="metode"><i>8</i>Metode dan data</button>
+    <button data-p="ringkasan" title="Ringkasan eksekutif"><i>1</i>Ringkasan</button>
+    <button data-p="peta" title="Analisis spasial"><i>2</i>Spasial</button>
+    <button data-p="deret" title="Analisis temporal"><i>3</i>Temporal</button>
+    <button data-p="prediksi" title="Uji prediksi awal"><i>4</i>Prediksi awal</button>
+    <button data-p="klaim" title="Uji klaim keserentakan"><i>5</i>Uji klaim</button>
+    <button data-p="kalkulator" title="Analisis sensitivitas parameter"><i>6</i>Sensitivitas</button>
+    <button data-p="skenario" title="Skenario kesuburan"><i>7</i>Kesuburan</button>
+    <button data-p="metode" title="Data dan metodologi"><i>8</i>Metodologi</button>
   </nav>
 </header>
 
@@ -67,7 +67,7 @@
   <div class="sheet">
     <div class="wrap">
       <header class="answer-head">
-        <h2>Jawaban singkat untuk KKP</h2>
+        <h2>Ringkasan eksekutif</h2>
         <p class="lead" id="sum-lead"></p>
       </header>
       <div class="finds" id="finds"></div>
@@ -93,7 +93,7 @@
   </div>
 </section>
 
-<!-- ============ 2. PETA ============ -->
+<!-- ============ 2. ANALISIS SPASIAL ============ -->
 <section id="peta" class="tab">
   <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
     <header class="thead"><span class="tnum">2</span><div><h1 class="tab-title" data-t="peta"></h1><p class="dek" data-g="peta"></p></div></header>
@@ -120,7 +120,7 @@
   </div></div>
 </section>
 
-<!-- ============ 3. DERET WAKTU ============ -->
+<!-- ============ 3. ANALISIS TEMPORAL ============ -->
 <section id="deret" class="tab">
   <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
     <header class="thead"><span class="tnum">3</span><div><h1 class="tab-title" data-t="deret"></h1><p class="dek" data-g="deret"></p></div></header>
@@ -148,7 +148,7 @@
   </div></div>
 </section>
 
-<!-- ============ 4. PREDIKSI ============ -->
+<!-- ============ 4. UJI PREDIKSI AWAL ============ -->
 <section id="prediksi" class="tab">
   <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
     <header class="thead"><span class="tnum">4</span><div><h1 class="tab-title" data-t="prediksi"></h1><p class="dek" data-g="prediksi"></p></div></header>
@@ -165,7 +165,7 @@
   </div></div>
 </section>
 
-<!-- ============ 5. UJI KLAIM ============ -->
+<!-- ============ 5. UJI KLAIM KESERENTAKAN ============ -->
 <section id="klaim" class="tab">
   <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
     <header class="thead"><span class="tnum">5</span><div><h1 class="tab-title" data-t="klaim"></h1><p class="dek" data-g="klaim"></p></div></header>
@@ -184,7 +184,7 @@
   </div></div>
 </section>
 
-<!-- ============ 6. KALKULATOR ============ -->
+<!-- ============ 6. ANALISIS SENSITIVITAS PARAMETER ============ -->
 <section id="kalkulator" class="tab">
   <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
     <header class="thead"><span class="tnum">6</span><div><h1 class="tab-title" data-t="kalkulator"></h1><p class="dek" data-g="kalkulator"></p></div></header>
@@ -192,7 +192,7 @@
       <figure class="xsec"><svg id="xsec" viewBox="0 0 640 360" role="img" aria-label="Penampang pantai yang berubah mengikuti masukan"></svg>
         <div class="bignums" id="bignums"></div></figure>
       <div class="glass calc-in">
-        <div class="seg seg-d" role="group" aria-label="Nilai awal" id="calc-mode"><button type="button" data-mode="data" class="on" aria-pressed="true">Nilai dari data</button><button type="button" data-mode="h3" aria-pressed="false">Asumsi proposal H3</button></div>
+        <div class="seg seg-d" role="group" aria-label="Nilai awal" id="calc-mode"><button type="button" data-mode="data" class="on" aria-pressed="true">Nilai dari data</button><button type="button" data-mode="h3" aria-pressed="false">Asumsi prediksi awal</button></div>
         <div id="calc-in" class="sliders"></div>
       </div>
     </div>
@@ -207,7 +207,7 @@
   </div></div>
 </section>
 
-<!-- ============ 7. SKENARIO H8 ============ -->
+<!-- ============ 7. SKENARIO KESUBURAN ============ -->
 <section id="skenario" class="tab">
   <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
     <header class="thead"><span class="tnum">7</span><div><h1 class="tab-title" data-t="skenario"></h1><p class="dek" data-g="skenario"></p></div></header>
@@ -219,18 +219,18 @@
   </div></div>
   <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,26 C160,4 320,4 480,22 C640,40 800,44 960,26 C1120,8 1280,6 1440,22 L1440,56 Z"/></svg>
   <div class="sheet"><div class="wrap">
-    <div class="scen"><h2>Skenario dari kelompok</h2><p class="lead" id="h8-q"></p><p class="mech" id="h8-mech"></p></div>
+    <div class="scen"><h2>Skenario tambahan dari kelompok</h2><p class="lead" id="h8-q"></p><p class="mech" id="h8-mech"></p></div>
     <div class="finds" id="h8-finds"></div>
     <aside class="callout" id="h8-kkp"></aside>
     <div class="two" style="margin-top:48px">
-      <div><h2>Prediksi dibanding data</h2><p class="note" id="h8-lock"></p><div id="h8-pred" class="h8pred"></div></div>
+      <div><h2>Prediksi awal skenario dibanding data</h2><p class="note" id="h8-lock"></p><div id="h8-pred" class="h8pred"></div></div>
       <div><h2>Klorofil musim timur dan IOD</h2><div class="panel-l"><div id="h8-year" class="chart"></div></div><p class="note" id="h8-yearnote"></p></div>
     </div>
     <p class="note" id="h8-limit" style="margin-top:28px"></p>
   </div></div>
 </section>
 
-<!-- ============ 8. METODE ============ -->
+<!-- ============ 8. DATA DAN METODOLOGI ============ -->
 <section id="metode" class="tab">
   <div class="deck"><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
     <header class="thead"><span class="tnum">8</span><div><h1 class="tab-title" data-t="metode"></h1><p class="dek" data-g="metode"></p></div></header>

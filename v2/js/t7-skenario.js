@@ -1,4 +1,4 @@
-/* t7-skenario.js: tab 7. Skenario H8 buatan kelompok: kapan perairan paling subur (klorofil-a). Data: data/derived/h8.json */
+/* t7-skenario.js: tab 7. Skenario kesuburan (skenario tambahan buatan kelompok): kapan perairan paling subur (klorofil-a). Data: data/derived/h8.json */
 async function initH8() {
   const h = await load("h8.json"), c = await load("calc.json"); const ctx = {c, h};
   if (!h) { document.getElementById("h8-q").textContent = "File data/derived/h8.json belum ada. Jalankan scripts/03_h8_klorofil.py."; return; }

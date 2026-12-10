@@ -19,7 +19,7 @@ async function initMethods() {
         <div><dt>Diunduh</dt><dd>${r.tanggal_unduh}</dd></div><div><dt>DOI</dt><dd>${r.doi ? `<a href="https://doi.org/${r.doi}" target="_blank" rel="noopener">${r.doi}</a>` : "–"}</dd></div></dl></article>`).join("");
   document.getElementById("steps").innerHTML = NARR.steps.map(s => `<li>${tpl(s, {c})}</li>`).join("");
   document.getElementById("limits").innerHTML = NARR.limits.map(s => `<li>${tpl(s, {c})}</li>`).join("") + `<li>${NARR.h8.limits.split(". ").slice(1).join(". ")}</li>`;
-  document.getElementById("repo").innerHTML = NARR.repo + ` Skenario H8 dibuat ulang dengan <code>scripts/h8_predictions.py</code> (sekali, sebelum analisis) lalu <code>scripts/03_h8_klorofil.py</code>.`;
+  document.getElementById("repo").innerHTML = NARR.repo + ` Skenario kesuburan dibuat ulang dengan <code>scripts/h8_predictions.py</code> (sekali, sebelum analisis) lalu <code>scripts/03_h8_klorofil.py</code>.<br><br><b>Kaitan dengan jadwal tugas besar:</b> prediksi awal dikumpulkan sebagai proposal H3; skenario kesuburan adalah skenario tambahan H8; versi yang dinilai dibekukan pada H14.`;
   document.getElementById("teamnote").textContent = NARR.teamnote || "";
   document.getElementById("team").innerHTML = `<tr><th>Anggota</th><th>NIM</th></tr>` + NARR.team.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
   // kamus yang bisa dicari
