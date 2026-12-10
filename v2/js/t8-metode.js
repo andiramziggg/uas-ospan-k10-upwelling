@@ -21,7 +21,10 @@ async function initMethods() {
   document.getElementById("limits").innerHTML = NARR.limits.map(s => `<li>${tpl(s, {c})}</li>`).join("") + `<li>${NARR.h8.limits.split(". ").slice(1).join(". ")}</li>`;
   document.getElementById("repo").innerHTML = NARR.repo + ` Skenario kesuburan dibuat ulang dengan <code>scripts/h8_predictions.py</code> (sekali, sebelum analisis) lalu <code>scripts/03_h8_klorofil.py</code>.<br><br><b>Kaitan dengan jadwal tugas besar:</b> prediksi awal dikumpulkan sebagai proposal H3; skenario kesuburan adalah skenario tambahan H8; versi yang dinilai dibekukan pada H14.`;
   document.getElementById("teamnote").textContent = NARR.teamnote || "";
-  document.getElementById("team").innerHTML = `<tr><th>Anggota</th><th>NIM</th></tr>` + NARR.team.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  const initials = n => { const w = n.split(" "); return w[0][0] + w[w.length - 1][0]; };
+  document.getElementById("team").innerHTML = NARR.team.map(([nama, nim, foto]) =>
+    `<li><span class="ava">${foto ? `<img src="${foto}" alt="Foto ${nama}" width="64" height="64" loading="lazy">` : `<span aria-hidden="true">${initials(nama)}</span>`}</span>` +
+    `<span><b>${nama}</b><small>${nim}</small></span></li>`).join("");
   // kamus yang bisa dicari
   const gl = document.getElementById("glosslist");
   gl.innerHTML = NARR.gloss.map(g => `<div data-s="${(g[1] + " " + g[2]).toLowerCase()}"><dt>${g[1]}</dt><dd>${tpl(g[2], {c})}</dd></div>`).join("");

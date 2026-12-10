@@ -510,3 +510,11 @@ details.howto > div p{margin:0 0 .5em}details.howto > div p:last-child{margin:0}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Tim: foto atau inisial */
+.team{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.team li{display:flex;align-items:center;gap:14px}
+.team .ava{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--deep);color:#fff;display:grid;place-items:center;font:600 18px/1 var(--sans);letter-spacing:.02em;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--rule)}
+.team .ava img{width:100%;height:100%;object-fit:cover;display:block}
+.team b{display:block;font-weight:600;color:var(--ink)}
+.team small{color:var(--mut);font-size:14px}
