@@ -139,6 +139,22 @@ out = {"settings": {"ratio": 1.5, "minrun_days": MINRUN, "minrun_days_old": 10, 
        "composite_iod": comp, "r_dmi_son": r_son[0], "p_dmi_son": r_son[1], "r_dmi_jja": r_jja[0], "p_dmi_jja": r_jja[1],
        "prop": None, "compare": compare, "obs": obs,
        "pred_created": pred["created"], "locked_note": pred["locked_note"]}
+# Uji sensitivitas ambang subur (klimatologi per kotak). Ambang relatif terhadap median mengikuti pendekatan
+# fenologi fitoplankton Siegel dkk. (2002) dan Racault dkk. (2012), yang memakai median + 5%; faktor 1,5 dipakai
+# di sini supaya hanya kenaikan yang jelas dihitung. Ambang 2 x RMS April-Juni (Horii dkk., 2023) ikut diuji.
+sens = {}
+for key, fac in [("f105", 1.05), ("f150", 1.5), ("f200", 2.0)]:
+    o = np.array([onset_end((lc_clim[c] - lref[c]).values, DOYS, math.log10(fac))[0] for c in COLS])
+    sens[key] = {"factor": fac, "onset_median": float(np.nanmedian(o)), "n_empty": int(np.isnan(o).sum()),
+                 "onset_lag_median": float(np.nanmedian(o - sst_on))}
+amj = chl[chl.index.month.isin([4, 5, 6])]
+thr_h = np.array([2 * np.sqrt(np.nanmean(amj[c].values ** 2)) for c in COLS])
+chl_clim_lin = clim_doy(chl, SMOOTH)
+o = np.array([onset_end(np.log10(chl_clim_lin[c].values), DOYS, math.log10(thr_h[k]))[0] for k, c in enumerate(COLS)])
+sens["horii_2rms"] = {"thr_mg_box": thr_h, "thr_mg_java": float(np.mean(thr_h[6:15])), "onset_median": float(np.nanmedian(o)),
+                      "n_empty": int(np.isnan(o).sum()), "empty_boxes": [COLS[k] for k in range(NB) if np.isnan(o[k])]}
+out["sensitivity"] = sens
+out["n_empty"] = int(np.isnan(on).sum())
 # laju rambat awal subur sepanjang pantai (sama dengan cara SST)
 dist_e = np.array([b["dist_from_east_km"] for b in boxes]); okm = np.isfinite(on)
 rg = stats.linregress(dist_e[okm], on[okm]); out["prop"] = {"speed_km_day": 1 / rg.slope, "r2": rg.rvalue ** 2, "n": int(okm.sum()), "direction": "ke barat" if rg.slope > 0 else "ke timur"}
