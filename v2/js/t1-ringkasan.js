@@ -167,7 +167,10 @@ async function initCalendar() {
       const r = w.r; let on, en, sub;
       if (state.mode === "clim") { on = r.on; en = r.en; sub = `${fmt(en - on, 0)} hari`; }
       else if (state.mode === "year") { const y = r.yrs.find(q => q.year === state.year); on = y.on; en = y.en; sub = on == null ? "tidak terdeteksi" : `${fmt(en - on, 0)} hari, ${en - on >= r.en - r.on ? "+" : ""}${fmt((en - on) - (r.en - r.on), 0)} dari rata-rata`; }
-      else { const f = fit(r, state.idx); on = f.on.a + f.on.b * state.dmi; en = f.en.a + f.en.b * state.dmi; sub = `${fmt(en - on, 0)} hari (r lama musim = ${fmt(f.dur.r, 2)})`; }
+      else { const f = fit(r, state.idx); on = f.on.a + f.on.b * state.dmi; en = f.en.a + f.en.b * state.dmi;
+        // regresi awal dan akhir terpisah bisa memberi lama musim negatif saat ekstrapolasi; di bawah durasi minimal, musim dianggap tidak terbentuk
+        if (en - on < c.settings.minrun_days) { sub = `musim tidak terbentuk (r lama musim = ${fmt(f.dur.r, 2)})`; on = en = null; }
+        else sub = `${fmt(en - on, 0)} hari (r lama musim = ${fmt(f.dur.r, 2)})`; }
       const ok = on != null && en != null && isFinite(on) && isFinite(en);
       w.sub.textContent = sub;
       w.ghost.setAttribute("x", x(r.on) - 2); w.ghost.setAttribute("width", Math.max(0, x(r.en) - x(r.on) + 4)); w.ghost.style.display = state.mode === "clim" ? "none" : "";
@@ -182,7 +185,7 @@ async function initCalendar() {
     const ctl = document.getElementById("cal-ctl"), note = document.getElementById("cal-note");
     if (state.mode === "clim") note.innerHTML = T("Tanggal = median kotak dalam wilayah, rata-rata 2015–2024. Segitiga abu-abu menandai awal angin tenggara di wilayah itu: jarak antara segitiga dan awal batang adalah waktu yang dibutuhkan laut untuk benar-benar dingin. Garis putus-putus merah mengikuti tanggal di peta atas.", {c});
     else if (state.mode === "year") { const y = Y.find(q => q.year === state.year); note.innerHTML = T(`Tahun ${y.year}: [[IOD]] ${y.iod} (DMI Sep–Nov ${fmt(y.dmi_son, 2)}), [[ENSO]] ${y.enso}. Garis putus-putus = rata-rata 2015–2024.`, {c}); }
-    else note.innerHTML = T(`Perkiraan dari regresi linear tanggal mulai dan berakhir terhadap ${state.idx === "dmi_jja" ? "DMI Juni–Agustus" : "DMI September–November"} untuk tiap wilayah, memakai 10 tahun data (2015–2024). Nilai r di bawah nama wilayah menunjukkan seberapa kuat hubungan itu. Dengan hanya 10 tahun, pakai sebagai arah dan orde besaran, bukan tanggal pasti.${cvTxt(state.idx)} DMI prakiraan bisa diambil dari prakiraan musiman BMKG atau Bureau of Meteorology Australia.`, {c});
+    else note.innerHTML = T(`Perkiraan dari regresi linear tanggal mulai dan berakhir terhadap ${state.idx === "dmi_jja" ? "DMI Juni–Agustus" : "DMI September–November"} untuk tiap wilayah, memakai 10 tahun data (2015–2024). Nilai r di bawah nama wilayah menunjukkan seberapa kuat hubungan itu. Dengan hanya 10 tahun, pakai sebagai arah dan orde besaran, bukan tanggal pasti. Bila perkiraan lama musim kurang dari ${fmt(c.settings.minrun_days, 0)} hari, batang tidak digambar dan musim dianggap tidak terbentuk, seperti di Jawa pada tahun IOD negatif 2016.${cvTxt(state.idx)} DMI prakiraan bisa diambil dari prakiraan musiman BMKG atau Bureau of Meteorology Australia.`, {c});
     ctl.querySelectorAll(".chips button").forEach(b => b.classList.toggle("on", +b.dataset.y === state.year));
   }
   function controls() {
