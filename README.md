@@ -3,6 +3,8 @@
 Tugas Besar (UAS) Oseanografi Pantai (OSPAN), FITB ITB, Kelompok 10.
 Lokasi 100–125° BT, 6–12° LS; periode 2015–2024.
 
+**Buka dashboard: [andiramziggg.github.io/uas-ospan-k10-upwelling/v2](https://andiramziggg.github.io/uas-ospan-k10-upwelling/v2/)**
+
 ## Isi
 - `scripts/b1_predictions.py`: prediksi a priori B1 / proposal H3 (dibuat sebelum data dianalisis).
 - `scripts/00_era5_harian.py`: mengubah angin ERA5 per jam (`u10_v10_<tahun>.nc`) menjadi rata-rata harian di `../data/raw/D7_ERA5/daily_uv_6h/`.
