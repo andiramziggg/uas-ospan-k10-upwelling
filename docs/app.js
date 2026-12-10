@@ -25,7 +25,7 @@ function tpl(s, ctx) {
   return s.replace(/\{([^{}]+)\}/g, (m, body) => {
     const parts = body.split(":");
     let fn = null, digits = 1;
-    if (["doy", "abs", "pct"].includes(parts[0])) fn = parts.shift();
+    if (["doy", "abs", "pct", "pv"].includes(parts[0])) fn = parts.shift();
     if (parts.length > 1 && /^\d$/.test(parts[parts.length - 1])) digits = +parts.pop();
     const path = parts.join(":");
     const root = path.split(".")[0];
@@ -34,6 +34,7 @@ function tpl(s, ctx) {
     if (fn === "doy") return doyStr(v);
     if (fn === "abs" && typeof v === "number") v = Math.abs(v);
     if (fn === "pct" && typeof v === "number") return fmt(100 * v, 0) + "%";
+    if (fn === "pv") return typeof v !== "number" ? "p = –" : v < 0.001 ? "p < 0,001" : "p = " + fmt(v, v < 0.01 ? 3 : 2);
     if (Array.isArray(v)) return v.join(", ");
     return typeof v === "number" ? fmt(v, digits) : (v == null ? "–" : String(v));
   });

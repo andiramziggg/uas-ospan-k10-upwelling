@@ -84,6 +84,6 @@ async function initCalc() {
   }
   CIN.forEach(s => document.getElementById("ci-" + s.k).addEventListener("input", upd));
   upd();
-  document.getElementById("calc-callout").innerHTML = `<p>${T(`<b>Kenapa rumus dan data berbeda?</b> Dengan nilai dari data, rumus sederhana memberi jeda sekitar ${fmt(ref.T0, 0)} hari, sedangkan data menunjukkan ${fmt(c.wind.lag_median_days, 0)} hari. Rumus ini menganggap termoklin diam sebelum angin bertiup. Di Jawa, [[gelombang Kelvin]] justru menekan termoklin pada Mei–Juni, sehingga angin harus bekerja lebih lama. Model 2 lapis juga memberi c₁ ${fmt(ref.c1, 2)} m/s, lebih kecil dari ${fmt(kt.c1_8S_ms, 2)} m/s dari profil GLORYS, karena stratifikasi di bawah termoklin diabaikan.`, {c})}</p>`;
+  document.getElementById("calc-callout").innerHTML = `<p>${T(`<b>Kenapa rumus dan data berbeda?</b> Dengan nilai dari data, rumus sederhana memberi jeda sekitar ${fmt(ref.T0, 0)} hari, sedangkan data menunjukkan ${fmt(c.wind.lag_median_days, 0)} hari dari awal musim angin, atau ${fmt(c.wind.lag_xcorr_median_days, 0)} hari menurut korelasi tertunda. Rumus ini menganggap termoklin diam sebelum angin bertiup. Di Jawa, [[gelombang Kelvin]] justru menekan termoklin pada Mei–Juni, sehingga angin harus bekerja lebih lama. Model 2 lapis juga memberi c₁ ${fmt(ref.c1, 2)} m/s, lebih kecil dari ${fmt(kt.c1_8S_ms, 2)} m/s dari profil GLORYS, karena stratifikasi di bawah termoklin diabaikan.`, {c})}</p>`;
 }
 INIT.kalkulator = initCalc;

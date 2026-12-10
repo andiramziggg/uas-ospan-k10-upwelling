@@ -6,7 +6,7 @@ Keluaran: data/derived/h8.json (dibaca tab 7 dashboard)
 
 Definisi (sama dengan kajian utama):
   - klimatologi harian 2015-2024 per kotak, dihaluskan 7 hari, dalam log10;
-  - "subur" = klorofil >= 1,5 kali median tahunan kotak itu selama >= 10 hari berturut-turut (dicari sejak 1 April);
+  - "subur" = klorofil >= 1,5 kali median tahunan kotak itu selama >= 14 hari berturut-turut (dicari sejak 1 April);
   - puncak = hari dengan klorofil klimatologi tertinggi (dihaluskan 15 hari) antara 1 April dan 31 Desember.
 Jalankan: python scripts/03_h8_klorofil.py
 """
@@ -19,7 +19,7 @@ from scipy import stats
 
 REPO = Path(__file__).resolve().parents[1]
 INT, DER = REPO / "data" / "interim", REPO / "data" / "derived"
-NB, SMOOTH, MINRUN, SEARCH = 25, 7, 10, (91, 334)
+NB, SMOOTH, MINRUN, SEARCH = 25, 7, 14, (91, 334)   # 14 hari: Herdiyeni dkk. (2026); versi lama 10 hari
 COLS = [f"b{100 + k}" for k in range(NB)]
 CHL_RATIO = math.log10(1.5)
 DOYS = np.arange(1, 366)
@@ -129,7 +129,7 @@ for it in pred["items"]:
     else: ok = abs(o - it["pred"]) <= it["tol"]
     compare.append(dict(it, obs=o, ok=bool(ok)))
 
-out = {"settings": {"ratio": 1.5, "minrun_days": MINRUN, "smooth_days": SMOOTH, "peak_smooth_days": 15, "season_months": "Jun-Okt"},
+out = {"settings": {"ratio": 1.5, "minrun_days": MINRUN, "minrun_days_old": 10, "smooth_days": SMOOTH, "peak_smooth_days": 15, "season_months": "Jun-Okt"},
        "boxes": {"on": on, "end": en, "peak": pk, "peak_ratio": pr, "peak_mg": pmg, "lon": [b["lon_min"] for b in boxes],
                  "sst_on": sst_on, "sst_end": sst_en, "sst_peak": sst_pk},
        "regions": regions, "peak_region": peak_region,

@@ -11,7 +11,7 @@ Jalankan: python scripts/02_analisis.py [RAW]
 import json, math, sys, warnings
 from pathlib import Path
 import numpy as np, pandas as pd, xarray as xr
-from scipy import linalg, stats
+from scipy import linalg, signal, stats
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 REPO = Path(__file__).resolve().parents[1]
@@ -23,9 +23,17 @@ NB = 25
 COLS = [f"b{100 + k}" for k in range(NB)]
 LONC = [100.5 + k for k in range(NB)]
 RHO0, RHOA, CD, OMEGA, G = 1025.0, 1.22, 1.2e-3, 7.2921e-5, 9.81
-THR = -0.5                       # ambang utama: SST 0,5 C di bawah rata-rata tahunan klimatologi kotak
-THR_SENS = [-0.3, -0.5, -1.0]    # uji sensitivitas ambang
-MINRUN = 10                      # minimal 10 hari berturut-turut
+# Ambang awal upwelling: persentil ke-25 simpangan SST harian tiap kotak (2015-2024).
+# Herdiyeni dkk. (2026) memakai persentil ke-25 anomali SST (sekitar -1 C) sebagai batas bawah
+# deteksi upwelling di selatan Jawa; di sini diterapkan per kotak supaya kotak dengan amplitudo
+# musiman kecil (Sumatra) tetap punya ambang yang setara.
+THR_PCT = 25
+THR_SENS_PCT = [20, 25, 30]      # uji sensitivitas persentil (per kotak)
+THR_OLD = -0.5                   # ambang tetap versi lama, disimpan sebagai pembanding
+# Durasi minimal 14 hari: Herdiyeni dkk. (2026) memakai jendela dua minggu dan merujuk skala waktu
+# event upwelling 2-4 minggu di selatan Jawa.
+MINRUN = 14
+MINRUN_OLD = 10
 SMOOTH = 7                       # rata-rata bergerak 7 hari
 CHL_RATIO = math.log10(1.5)      # klorofil: 1,5 kali median tahunan klimatologi
 SEARCH = (91, 334)               # cari awal musim antara 1 April dan 30 November
@@ -89,17 +97,18 @@ def runs(mask):
     return out
 
 
-def onset_end(values, doys, below=True, thr=THR):
+def onset_end(values, doys, below=True, thr=THR_OLD, minrun=None):
     """values: deret harian satu tahun (sudah dihaluskan); kembalikan (awal, akhir) DOY."""
+    MINRUN_ = MINRUN if minrun is None else minrun
     v = np.asarray(values, float)
     m = (v <= thr) if below else (v >= thr)
     m &= np.isfinite(v)
-    rr = [(a, b) for a, b in runs(m) if b - a + 1 >= MINRUN and SEARCH[0] <= doys[a] <= SEARCH[1]]
+    rr = [(a, b) for a, b in runs(m) if b - a + 1 >= MINRUN_ and SEARCH[0] <= doys[a] <= SEARCH[1]]
     if not rr:
         return np.nan, np.nan
     a0 = rr[0][0]
     # akhir musim = ujung periode dingin terakhir (>= MINRUN hari); jeda hangat singkat di tengah musim tidak mengakhiri musim
-    end = max(b for a, b in runs(m) if b - a + 1 >= MINRUN and a >= a0)
+    end = max(b for a, b in runs(m) if b - a + 1 >= MINRUN_ and a >= a0)
     return float(doys[a0]), float(doys[end])
 
 
@@ -152,7 +161,8 @@ DIST_E = np.array([g["dist_from_east_km"] for g in geo])
 DIST_W = np.array([g["dist_from_west_km"] for g in geo])
 COAST_KM = float(DIST_E[0])
 
-calc = {"settings": {"thr_C": THR, "thr_sens_C": THR_SENS, "minrun_days": MINRUN, "smooth_days": SMOOTH,
+calc = {"settings": {"thr_pct": THR_PCT, "thr_C_old": THR_OLD, "thr_sens_pct": THR_SENS_PCT,
+                     "minrun_days": MINRUN, "minrun_days_old": MINRUN_OLD, "smooth_days": SMOOTH,
                      "chl_ratio": 10 ** CHL_RATIO, "search_doy": SEARCH, "coast_band_km": 100},
         "coast_length_km": COAST_KM}
 
@@ -169,25 +179,36 @@ dep_clim = sst_clim - ref
 DOYS = np.arange(1, 366)
 
 
-def onsets_for(dep_df, dep_clim_df, thr, below=True):
+def onsets_for(dep_df, dep_clim_df, thr, below=True, minrun=None):
+    """thr: satu angka untuk semua kotak, atau array 25 nilai (ambang per kotak)."""
+    th = np.broadcast_to(np.asarray(thr, float), (NB,))
     clim_on = np.full((NB, 2), np.nan)
     for k, c in enumerate(COLS):
-        clim_on[k] = onset_end(dep_clim_df[c].values, DOYS, below, thr)
+        clim_on[k] = onset_end(dep_clim_df[c].values, DOYS, below, th[k], minrun)
     yr = np.full((len(YEARS), NB, 2), np.nan)
     for i, y in enumerate(YEARS):
         s = dep_df[dep_df.index.year == y]
         dy = doy365(s.index)
         for k, c in enumerate(COLS):
-            yr[i, k] = onset_end(s[c].values, dy, below, thr)
+            yr[i, k] = onset_end(s[c].values, dy, below, th[k], minrun)
     return clim_on, yr
 
 
-sst_on_clim, sst_on_yr = onsets_for(dep, dep_clim, THR)
+def thr_box(pct):
+    return np.array([np.nanpercentile(dep[c].values, pct) for c in COLS])
+
+
+THR_BOX = thr_box(THR_PCT)
+calc["settings"].update({"thr_C_box": THR_BOX, "thr_C_median": float(np.median(THR_BOX)),
+                         "thr_C_pooled": float(np.nanpercentile(dep[COLS].values.ravel(), THR_PCT)),
+                         "thr_C": float(np.median(THR_BOX))})   # thr_C dipertahankan untuk template lama
+sst_on_clim, sst_on_yr = onsets_for(dep, dep_clim, THR_BOX)
+sst_on_clim_old, sst_on_yr_old = onsets_for(dep, dep_clim, THR_OLD, minrun=MINRUN_OLD)
 sens = {}
-for t in THR_SENS:
+for key, t in [(f"p{q}", thr_box(q)) for q in THR_SENS_PCT] + [("fixed_-0.5", THR_OLD)]:
     co, yo = onsets_for(dep, dep_clim, t)
     rg = regress(DIST_E, co[:, 0])
-    sens[str(t)] = {"onset_clim": co[:, 0], "end_clim": co[:, 1],
+    sens[key] = {"onset_clim": co[:, 0], "end_clim": co[:, 1], "thr_C_median": float(np.median(np.broadcast_to(t, (NB,)))),
                     "speed_km_day": (1 / rg["slope"]) if rg and rg["slope"] != 0 else None,
                     "r2": rg["r2"] if rg else None,
                     "spread_days": float(np.nanmax(co[:, 0]) - np.nanmin(co[:, 0]))}
@@ -210,6 +231,8 @@ def prop(on):
     if not rg:
         return None
     rg["speed_km_day"] = 1 / rg["slope"] if rg["slope"] else None
+    # galat baku laju dari propagasi galat: d(1/b) = db / b^2
+    rg["speed_se_km_day"] = rg["slope_se"] / rg["slope"] ** 2 if rg["slope"] else None
     rg["direction"] = "ke barat" if rg["slope"] > 0 else "ke timur"
     return rg
 
@@ -226,7 +249,19 @@ calc["onset"] = {
     "yearly_spread_days": [float(np.nanmax(sst_on_yr[i, :, 0]) - np.nanmin(sst_on_yr[i, :, 0]))
                            if np.isfinite(sst_on_yr[i, :, 0]).sum() > 1 else None for i in range(len(YEARS))],
     "peak_dep_C": dep_clim.min().values, "peak_doy": dep_clim.idxmin().values,
+    # versi lama (ambang tetap -0,5 C, minimal 10 hari) sebagai pembanding
+    "sst_clim_doy_old": sst_on_clim_old[:, 0], "sst_clim_end_doy_old": sst_on_clim_old[:, 1],
+    "sst_spread_days_old": float(np.nanmax(sst_on_clim_old[:, 0]) - np.nanmin(sst_on_clim_old[:, 0])),
+    "sst_prop_old": prop(sst_on_clim_old[:, 0]), "sst_end_prop_old": prop(sst_on_clim_old[:, 1]),
+    "n_box_years_without_onset": int((~np.isfinite(sst_on_yr[:, :, 0])).sum()),
+    "n_box_years_without_onset_old": int((~np.isfinite(sst_on_yr_old[:, :, 0])).sum()),
 }
+print("   kotak  THR_k(C)  awal_lama awal_baru  akhir_lama akhir_baru")
+for k in range(NB):
+    print(f"   {COLS[k]}  {THR_BOX[k]:7.2f}  {sst_on_clim_old[k,0]:8.0f} {sst_on_clim[k,0]:9.0f}  {sst_on_clim_old[k,1]:9.0f} {sst_on_clim[k,1]:10.0f}")
+print("   kotak tanpa awal (klim):", [COLS[k] for k in range(NB) if not np.isfinite(sst_on_clim[k, 0])],
+      "| per tahun:", {int(y): [COLS[k] for k in range(NB) if not np.isfinite(sst_on_yr[i, k, 0])] for i, y in enumerate(YEARS)})
+print(f"   ambang median {np.median(THR_BOX):.2f} C, gabungan semua kotak {calc['settings']['thr_C_pooled']:.2f} C")
 if chl_on_clim is not None:
     calc["onset"].update({"chl_clim_doy": chl_on_clim[:, 0], "chl_clim_end_doy": chl_on_clim[:, 1],
                           "chl_prop": prop(chl_on_clim[:, 0]),
@@ -240,7 +275,9 @@ for n, (a, b) in REGIONS.items():
               "end_doy": float(np.nanmedian(sst_on_clim[ks, 1])) if np.isfinite(sst_on_clim[ks, 1]).any() else None,
               "peak_dep_C": float(np.nanmin(dep_clim[[COLS[k] for k in ks]].values)),
               "onset_chl_doy": (float(np.nanmedian(chl_on_clim[ks, 0])) if chl_on_clim is not None
-                                and np.isfinite(chl_on_clim[ks, 0]).any() else None)}
+                                and np.isfinite(chl_on_clim[ks, 0]).any() else None),
+              "onset_doy_old": float(np.nanmedian(sst_on_clim_old[ks, 0])),
+              "end_doy_old": float(np.nanmedian(sst_on_clim_old[ks, 1]))}
     reg[n]["duration_days"] = (reg[n]["end_doy"] - reg[n]["onset_doy"]) if reg[n]["end_doy"] and reg[n]["onset_doy"] else None
 calc["regions"] = reg
 
@@ -294,23 +331,53 @@ if uvf:
     step_h = uv.attrs.get("input_step_hours", None)
     step_txt = "per jam" if step_h is not None and float(step_h) <= 1.01 else "6-jaman"
     wind_source = f"ERA5 {step_txt}, rata-rata harian, rumus bulk"
-wind_on = np.full(NB, np.nan)
+# Awal musim angin: Spring Transition Index (Bograd dkk., 2009) = hari ketika indeks upwelling
+# kumulatif (CUI, jumlah tau sejajar pantai sejak 1 Januari) mencapai minimum, yaitu hari setelah
+# tau pemicu upwelling mulai dominan. Akhir musim angin (END) = hari CUI maksimum.
+CUI = tau_al_daily.cumsum()
+wind_on = np.array([float(CUI[c].idxmin()) for c in COLS])
+wind_end = np.array([float(CUI[c].idxmax()) for c in COLS])
+early = [COLS[k] for k in range(NB) if wind_on[k] <= 15]
+if early:
+    print("   PERHATIAN: STI <= DOY 15 (tau sudah positif sejak awal tahun) di", early)
+# metode lama: tau >= 50% puncak musiman selama 10 hari, disimpan sebagai pembanding
+wind_on_old = np.full(NB, np.nan)
 for k, c in enumerate(COLS):
-    s = tau_al_daily[c].values
-    half = 0.5 * np.nanmax(s)
-    w, _ = onset_end(-s, DOYS, below=True, thr=-half)          # pertama kali >= setengah puncak
-    wind_on[k] = w
-calc["wind"] = {"source": wind_source, "onset_doy": wind_on, "onset_prop": prop(wind_on),
+    s_ = tau_al_daily[c].values
+    wind_on_old[k], _ = onset_end(-s_, DOYS, below=True, thr=-0.5 * np.nanmax(s_), minrun=MINRUN_OLD)
+
+# Jeda dengan korelasi tertunda (Chen dkk., 2015): korelasi tau klimatologi harian dengan pendinginan
+# (-simpangan SST) yang digeser 0-90 hari secara melingkar; jeda = geseran dengan korelasi maksimum.
+# Chen dkk. (2015) memakai jeda 0-20 hari untuk sinyal intramusiman; di sini yang diukur siklus
+# musiman (periode 365 hari), sehingga jendela diperlebar sampai 90 hari (seperempat periode).
+XLAGS = np.arange(0, 91)
+lag_x = np.full(NB, np.nan); r_x = np.full(NB, np.nan)
+for k, c in enumerate(COLS):
+    xw = tau_al_daily[c].values; yc = -dep_clim[c].values
+    rr_ = [np.corrcoef(xw, np.roll(yc, -L))[0, 1] for L in XLAGS]
+    lag_x[k] = XLAGS[int(np.nanargmax(rr_))]; r_x[k] = float(np.nanmax(rr_))
+
+_lag = sst_on_clim[:, 0] - wind_on
+_lag_old = sst_on_clim_old[:, 0] - wind_on_old
+rbox = lambda a: {n: float(np.nanmedian(a[[COLS.index(b) for b in r["boxes"]]])) for n, r in calc["regions"].items()}
+calc["wind"] = {"source": wind_source, "onset_doy": wind_on, "end_doy": wind_end, "onset_prop": prop(wind_on),
                 "tau_along_peak_Nm2": np.nanmax(tau_al_daily.values, axis=0),
                 "M_ekman_peak_m2s": np.nanmax(tau_al_daily.values, axis=0) / (RHO0 * np.abs(fk)),
-                "lag_sst_minus_wind_days": sst_on_clim[:, 0] - wind_on,
-                "lag_median_days": float(np.nanmedian(sst_on_clim[:, 0] - wind_on)),
+                "lag_sst_minus_wind_days": _lag, "lag_median_days": float(np.nanmedian(_lag)),
+                "lag_by_region": rbox(_lag), "onset_by_region": rbox(wind_on), "end_by_region": rbox(wind_end),
                 "U_equiv_peak_ms": np.sqrt(np.nanmax(tau_al_daily.values, axis=0) / (RHOA * CD)),
-                "qnet_clim_Wm2": qnet_c.values, "onset_definition": "tegangan angin sejajar pantai >= 50% puncak musiman, 10 hari berturut-turut"}
-calc["wind"]["onset_spread_days"] = float(np.nanmax(wind_on) - np.nanmin(wind_on))
-_lag = sst_on_clim[:, 0] - wind_on
-calc["wind"]["lag_by_region"] = {n: float(np.nanmedian(_lag[[COLS.index(b) for b in r["boxes"]]]))
-                                 for n, r in calc["regions"].items()}
+                "qnet_clim_Wm2": qnet_c.values,
+                "onset_definition": "titik minimum indeks upwelling kumulatif (Bograd dkk., 2009)",
+                "onset_spread_days": float(np.nanmax(wind_on) - np.nanmin(wind_on)),
+                "lag_xcorr_days": lag_x, "lag_xcorr_r": r_x, "lag_xcorr_median_days": float(np.nanmedian(lag_x)),
+                "lag_xcorr_by_region": rbox(lag_x), "lag_xcorr_window_days": [0, 90],
+                # versi lama sebagai pembanding
+                "onset_doy_halfpeak_old": wind_on_old, "lag_median_days_old": float(np.nanmedian(_lag_old)),
+                "lag_by_region_old": rbox(_lag_old),
+                "onset_definition_old": "tegangan angin sejajar pantai >= 50% puncak musiman, 10 hari berturut-turut"}
+print("   kotak  STI  END  STI_lama  jeda_baru  jeda_lama  jeda_xcorr (r)")
+for k in range(NB):
+    print(f"   {COLS[k]} {wind_on[k]:4.0f} {wind_end[k]:4.0f} {wind_on_old[k]:8.0f} {_lag[k]:9.0f} {_lag_old[k]:10.0f} {lag_x[k]:8.0f} ({r_x[k]:.2f})")
 
 # ---------------------------------------------------------------- 4. profil GLORYS: N2, c1, R, D20
 print("4. Profil GLORYS: N2, c1, R")
@@ -392,22 +459,66 @@ for i in range(1, len(plon)):
     pdist.append(pdist[-1] + float(hav(plat[i - 1], plon[i - 1], plat[i], plon[i])))
 pdist = np.array(pdist)
 pa = path - clim_doy(path).reindex(doy365(path.index)).values      # anomali terhadap klimatologi harian
-hp = pa - pa.rolling(121, center=True, min_periods=30).mean()      # buang variasi > ~4 bulan
-hp = hp.rolling(5, center=True, min_periods=2).mean()
+# Band-pass Butterworth orde 4, 20-90 hari (pita intramusiman gelombang Kelvin; Iskandar dkk., 2005;
+# Pujiana & McPhaden, 2020), dijalankan maju-mundur (sosfiltfilt) supaya tidak ada geseran fase.
+# Celah kecil diisi interpolasi linear sebelum disaring.
+SOS = signal.butter(4, [1 / 90, 1 / 20], btype="bandpass", fs=1.0, output="sos")
+pa_f = pa.interpolate(limit_direction="both")
+hp = pd.DataFrame(signal.sosfiltfilt(SOS, pa_f.values, axis=0), index=pa.index, columns=pa.columns)
+hp_old = pa - pa.rolling(121, center=True, min_periods=30).mean()      # metode lama, untuk pembanding
+hp_old = hp_old.rolling(5, center=True, min_periods=2).mean()
 refc = pnames[len(plon) - NB - 10] if eq is not None else pnames[0]
 lags = np.arange(-20, 41)
-best = []
-for c in pnames:
-    cc = [hp[refc].corr(hp[c].shift(-L)) for L in lags]
-    best.append((lags[int(np.nanargmax(cc))], float(np.nanmax(cc))))
-blag = np.array([b[0] for b in best], float); bcor = np.array([b[1] for b in best])
+
+
+def ac1(x):
+    x = np.asarray(x, float); x = x[np.isfinite(x)]
+    return float(np.corrcoef(x[:-1], x[1:])[0, 1])
+
+
+def lagcorr(H):
+    out = []
+    for c in pnames:
+        cc = [H[refc].corr(H[c].shift(-L)) for L in lags]
+        out.append((lags[int(np.nanargmax(cc))], float(np.nanmax(cc))))
+    return np.array([b[0] for b in out], float), np.array([b[1] for b in out])
+
+
+blag, bcor = lagcorr(hp)
+# Signifikansi dengan jumlah data efektif (Bretherton dkk., 1999, pers. 31):
+# N_eff = N (1 - r1 r2) / (1 + r1 r2), r1 dan r2 = autokorelasi lag-1 kedua deret.
+# Catatan: lag dipilih dari korelasi maksimum, jadi nilai p ini sedikit optimistis.
+r1 = ac1(hp[refc].values)
+n_eff = np.full(len(pnames), np.nan); pval = np.full(len(pnames), np.nan); npair = np.zeros(len(pnames), int)
+for j, c in enumerate(pnames):
+    pair = pd.concat([hp[refc], hp[c].shift(-int(blag[j]))], axis=1).dropna()
+    N = len(pair); npair[j] = N
+    r2_ = ac1(hp[c].values)
+    ne = N * (1 - r1 * r2_) / (1 + r1 * r2_)
+    n_eff[j] = ne
+    if ne > 3 and abs(bcor[j]) < 1:
+        t = bcor[j] * math.sqrt((ne - 2) / (1 - bcor[j] ** 2))
+        pval[j] = 2 * stats.t.sf(abs(t), ne - 2)
+    else:
+        pval[j] = 0.0 if abs(bcor[j]) >= 1 else np.nan
 iref = pnames.index(refc)
-use = (np.arange(len(pnames)) >= iref) & (bcor > 0.3)
+use = (np.arange(len(pnames)) >= iref) & (pval < 0.05)
 rg = regress(blag[use], pdist[use])
+blag_o, bcor_o = lagcorr(hp_old)
+use_o = (np.arange(len(pnames)) >= iref) & (bcor_o > 0.3)
+rg_o = regress(blag_o[use_o], pdist[use_o])
+print(f"   band-pass 20-90 hari: {int(use.sum())} titik dipakai, N_eff median {np.nanmedian(n_eff):.0f}")
 calc["kelvin_obs"] = {"ref_point": refc, "lag_days": blag, "max_corr": bcor, "path_dist_km": pdist,
                       "speed_km_day": rg["slope"] if rg else None, "speed_ms": (rg["slope"] / 86.4) if rg else None,
                       "r2": rg["r2"] if rg else None, "n": rg["n"] if rg else 0,
-                      "method": "korelasi tertunda SLA tersaring (anomali harian dikurangi rata-rata bergerak 121 hari, dihaluskan 5 hari)"}
+                      "speed_se_km_day": rg["slope_se"] if rg else None,
+                      "p_values": pval, "n_eff": n_eff, "n_pairs": npair, "n_used": int(use.sum()),
+                      "filter": "Butterworth band-pass orde 4, 20-90 hari, sosfiltfilt",
+                      "method": "korelasi tertunda SLA band-pass 20–90 hari (Butterworth orde 4), titik dipakai bila p < 0,05 dengan N efektif",
+                      # versi lama sebagai pembanding
+                      "speed_km_day_old": rg_o["slope"] if rg_o else None, "r2_old": rg_o["r2"] if rg_o else None,
+                      "n_old": rg_o["n"] if rg_o else 0,
+                      "method_old": "anomali harian dikurangi rata-rata bergerak 121 hari, dihaluskan 5 hari; titik dipakai bila r > 0,3"}
 kelvin_json = {"names": pnames, "lon": plon, "lat": plat, "dist_km": pdist, "n_eq": len(plon) - NB,
                "time": [t.strftime("%Y-%m-%d") for t in hp.index], "sla_hp_cm": (hp.values * 100).round(1).T}
 
@@ -452,6 +563,11 @@ def comp(col, key):
     return {k: float(v) for k, v in g.items()}
 
 
+def pr_(x, y):
+    x, y = np.asarray(x, float), np.asarray(y, float); ok = np.isfinite(x) & np.isfinite(y)
+    return float(stats.pearsonr(x[ok], y[ok])[1]) if ok.sum() > 2 else None
+
+
 calc["interannual"] = {
     "composite_iod": {k: comp("iod", k) for k in ["onset_mean_doy", "end_mean_doy", "duration_mean_days", "sst_anom_JJASO_C"]},
     "composite_enso": {k: comp("enso", k) for k in ["onset_mean_doy", "end_mean_doy", "duration_mean_days", "sst_anom_JJASO_C"]},
@@ -459,10 +575,36 @@ calc["interannual"] = {
     "r_dmi_end": float(ydf["dmi_son"].corr(ydf["end_mean_doy"])) if len(ydf) > 2 else None,
     "r_dmi_sstanom": float(ydf["dmi_son"].corr(ydf["sst_anom_JJASO_C"])) if len(ydf) > 2 else None,
     "r_oni_sstanom": float(ydf["oni_son"].corr(ydf["sst_anom_JJASO_C"])) if len(ydf) > 2 else None,
+    "p_dmi_duration": pr_(ydf["dmi_son"], ydf["duration_mean_days"]),
+    "p_dmi_end": pr_(ydf["dmi_son"], ydf["end_mean_doy"]),
+    "p_dmi_sstanom": pr_(ydf["dmi_son"], ydf["sst_anom_JJASO_C"]),
+    "p_oni_sstanom": pr_(ydf["oni_son"], ydf["sst_anom_JJASO_C"]),
     "years_iod_pos": [int(y) for y in ydf.loc[ydf.iod == "positif", "year"]],
     "years_iod_neg": [int(y) for y in ydf.loc[ydf.iod == "negatif", "year"]],
 }
 jsave("years.json", {"years": yrs})
+# Validasi silang tinggalkan-satu (Michaelsen, 1987) untuk prakiraan kalender tab 1:
+# per wilayah, tanggal awal/akhir (median kotak per tahun) diregresikan terhadap DMI; satu tahun
+# dikeluarkan, ditebak dari regresi 9 tahun lainnya, diulang 10 kali; disimpan rata-rata galat absolut.
+cv = {}
+for n, r in calc["regions"].items():
+    ks = [COLS.index(b) for b in r["boxes"]]
+    cv[n] = {}
+    for ix in ["dmi_jja", "dmi_son"]:
+        cv[n][ix] = {}
+        for key, j in [("on", 0), ("end", 1)]:
+            xv = ydf[ix].values.astype(float)
+            yv = np.array([np.nanmedian(sst_on_yr[i, ks, j]) if np.isfinite(sst_on_yr[i, ks, j]).any() else np.nan
+                           for i in range(len(YEARS))])
+            err = []
+            for i in range(len(YEARS)):
+                m = np.isfinite(xv) & np.isfinite(yv); m[i] = False
+                if m.sum() >= 4 and np.isfinite(yv[i]):
+                    b, a = np.polyfit(xv[m], yv[m], 1)
+                    err.append(abs(a + b * xv[i] - yv[i]))
+            cv[n][ix][key] = float(np.mean(err)) if err else None
+            cv[n][ix][key + "_n"] = len(err)
+calc["interannual"]["calendar_cv"] = cv
 
 # ---------------------------------------------------------------- 8. prediksi vs hasil, uji klaim
 print("8. Prediksi vs hasil dan uji klaim")
@@ -489,13 +631,28 @@ calc["compare"] = [
 spread = on["sst_spread_days"]
 lagm = calc["wind"]["lag_median_days"]
 ev = []
+# "serentak" dibantah bila sebaran awal antar kotak > 14 hari: 14 hari = batas bawah skala waktu event
+# upwelling 2-4 minggu (Herdiyeni dkk., 2026), jadi beda lebih dari itu bukan lagi satu event yang sama.
 ev.append({"id": "spread", "ok": bool(spread > 14), "text_key": "spread"})
+# "begitu angin datang" dibantah bila jeda > 7 hari: lapisan campuran menanggapi angin dalam sekitar
+# setengah periode inersia, pi/|f| (Pollard dkk., 1973); di 8 LS pi/|f| = 1,8 hari, dan 7 hari
+# kira-kira 4 kali skala itu, cukup longgar untuk tanggapan yang dianggap "langsung".
 ev.append({"id": "lag", "ok": bool(np.isfinite(lagm) and lagm > 7), "text_key": "lag"})
 dd = calc["interannual"]["composite_iod"]["duration_mean_days"]
-ev.append({"id": "iod", "ok": bool("positif" in dd and "negatif" in dd and dd["positif"] - dd["negatif"] > 10), "text_key": "iod"})
+# IOD: uji signifikansi korelasi Pearson DMI Sep-Nov vs lama musim, n = 10 (Thomson & Emery, 2014)
+p_iod = calc["interannual"]["p_dmi_duration"]
+dur_pos = ydf.loc[ydf.iod == "positif", "duration_mean_days"].dropna().values
+dur_neg = ydf.loc[ydf.iod == "negatif", "duration_mean_days"].dropna().values
+welch = stats.ttest_ind(dur_pos, dur_neg, equal_var=False) if len(dur_pos) > 1 and len(dur_neg) > 1 else None
+ev.append({"id": "iod", "ok": bool(p_iod is not None and p_iod < 0.05), "text_key": "iod",
+           "r": calc["interannual"]["r_dmi_duration"], "p": p_iod, "n": int(ydf["duration_mean_days"].notna().sum()),
+           "welch_t": welch.statistic if welch else None, "welch_p": welch.pvalue if welch else None,
+           "n_pos": len(dur_pos), "n_neg": len(dur_neg),
+           "ok_old": bool("positif" in dd and "negatif" in dd and dd["positif"] - dd["negatif"] > 10)})
 # klaim punya dua bagian yang bisa diuji: "serentak" (bukti spread) dan "begitu angin datang" (bukti lag)
 core = ev[0]["ok"] + ev[1]["ok"]
-calc["claim"] = {"evidence": ev,
+core_old = int(on["sst_spread_days_old"] > 14) + int(calc["wind"]["lag_median_days_old"] > 7)
+calc["claim"] = {"evidence": ev, "verdict_old": "salah" if core_old == 2 else ("benar sebagian" if core_old == 1 else "benar"),
                  "verdict": "salah" if core == 2 else ("benar sebagian" if core == 1 else "benar"),
                  "wind_spread_days": calc["wind"]["onset_spread_days"]}
 

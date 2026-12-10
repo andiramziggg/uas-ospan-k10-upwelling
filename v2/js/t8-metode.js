@@ -25,6 +25,17 @@ async function initMethods() {
   document.getElementById("team").innerHTML = NARR.team.map(([nama, nim, foto]) =>
     `<li><span class="ava">${foto ? `<img src="${foto}" alt="Foto ${nama}" width="64" height="64" loading="lazy">` : `<span aria-hidden="true">${initials(nama)}</span>`}</span>` +
     `<span><b>${nama}</b><small>${nim}</small></span></li>`).join("");
+  // revisi metode dan daftar pustaka
+  const RV = NARR.revisi;
+  document.getElementById("rev-lead").innerHTML = T(RV.lead, {c});
+  document.getElementById("rev-tbl").innerHTML = `<thead><tr><th>Parameter</th><th>Versi lama</th><th>Versi sekarang</th><th>Rujukan</th></tr></thead><tbody>` +
+    RV.rows.map(r => `<tr>${r.map((x, i) => `<td${i === 0 ? ' class="pk"' : ""}>${T(x, {c})}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+  document.getElementById("rev-eff").innerHTML = `<thead><tr><th>Hasil</th><th>Versi lama</th><th>Versi sekarang</th></tr></thead><tbody>` +
+    RV.effect.map(r => `<tr>${r.map((x, i) => `<td${i === 0 ? ' class="pk"' : ""}>${T(x, {c})}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+  document.getElementById("rev-note").innerHTML = T(RV.note, {c});
+  const esc = t => t.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  document.getElementById("refs").innerHTML = NARR.pustaka.map(([t, doi]) =>
+    `<li>${t} <a href="https://doi.org/${encodeURI(doi)}" target="_blank" rel="noopener">doi:${esc(doi)}</a></li>`).join("");
   // kamus yang bisa dicari
   const gl = document.getElementById("glosslist");
   gl.innerHTML = NARR.gloss.map(g => `<div data-s="${(g[1] + " " + g[2]).toLowerCase()}"><dt>${g[1]}</dt><dd>${tpl(g[2], {c})}</dd></div>`).join("");

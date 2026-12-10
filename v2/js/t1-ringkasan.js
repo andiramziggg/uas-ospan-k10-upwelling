@@ -152,6 +152,14 @@ async function initCalendar() {
     const row = {r, y0, sub, ghost, bar, wind, t1, t2, tip: () => ""};
     return row;
   });
+  // validasi silang tinggalkan-satu dari calc.json (Michaelsen, 1987): rentang galat absolut rata-rata antar wilayah
+  const cvTxt = ix => {
+    const cv = c.interannual.calendar_cv; if (!cv) return "";
+    const g = k => Object.values(cv).map(r => r[ix] && r[ix][k]).filter(v => v != null && isFinite(v));
+    const on = g("on"), en = g("end"); if (!on.length || !en.length) return "";
+    const rg = a => `${fmt(Math.min(...a), 0)}–${fmt(Math.max(...a), 0)}`;
+    return ` Uji validasi silang tinggalkan-satu (Michaelsen, 1987): tebakan tanggal mulai rata-rata meleset ${rg(on)} hari dan tanggal berakhir ${rg(en)} hari, tergantung wilayah.`;
+  };
   const fits = {};
   const fit = (r, key) => { const k = r.name + key; if (!fits[k]) fits[k] = {on: linreg(r.yrs.map(y => y[key]), r.yrs.map(y => y.on)), en: linreg(r.yrs.map(y => y[key]), r.yrs.map(y => y.en)), dur: linreg(r.yrs.map(y => y[key]), r.yrs.map(y => y.en - y.on))}; return fits[k]; };
   function draw() {
@@ -174,7 +182,7 @@ async function initCalendar() {
     const ctl = document.getElementById("cal-ctl"), note = document.getElementById("cal-note");
     if (state.mode === "clim") note.innerHTML = T("Tanggal = median kotak dalam wilayah, rata-rata 2015–2024. Segitiga abu-abu menandai awal angin tenggara di wilayah itu: jarak antara segitiga dan awal batang adalah waktu yang dibutuhkan laut untuk benar-benar dingin. Garis putus-putus merah mengikuti tanggal di peta atas.", {c});
     else if (state.mode === "year") { const y = Y.find(q => q.year === state.year); note.innerHTML = T(`Tahun ${y.year}: [[IOD]] ${y.iod} (DMI Sep–Nov ${fmt(y.dmi_son, 2)}), [[ENSO]] ${y.enso}. Garis putus-putus = rata-rata 2015–2024.`, {c}); }
-    else note.innerHTML = T(`Perkiraan dari regresi linear tanggal mulai dan berakhir terhadap ${state.idx === "dmi_jja" ? "DMI Juni–Agustus" : "DMI September–November"} untuk tiap wilayah, memakai 10 tahun data (2015–2024). Nilai r di bawah nama wilayah menunjukkan seberapa kuat hubungan itu. Dengan hanya 10 tahun, pakai sebagai arah dan orde besaran, bukan tanggal pasti. DMI prakiraan bisa diambil dari prakiraan musiman BMKG atau Bureau of Meteorology Australia.`, {c});
+    else note.innerHTML = T(`Perkiraan dari regresi linear tanggal mulai dan berakhir terhadap ${state.idx === "dmi_jja" ? "DMI Juni–Agustus" : "DMI September–November"} untuk tiap wilayah, memakai 10 tahun data (2015–2024). Nilai r di bawah nama wilayah menunjukkan seberapa kuat hubungan itu. Dengan hanya 10 tahun, pakai sebagai arah dan orde besaran, bukan tanggal pasti.${cvTxt(state.idx)} DMI prakiraan bisa diambil dari prakiraan musiman BMKG atau Bureau of Meteorology Australia.`, {c});
     ctl.querySelectorAll(".chips button").forEach(b => b.classList.toggle("on", +b.dataset.y === state.year));
   }
   function controls() {
